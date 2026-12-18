@@ -931,17 +931,51 @@
 
     /* Empty State */
     .drawer-empty {
-      margin: auto;
-      text-align: center;
-      padding: 24px 16px;
-      max-width: 340px;
+      margin: 0;
+      text-align: left;
+      padding: 36px 6px 16px;
+      width: 100%;
+    }
+    .empty-mascot {
+      display: block;
+      width: 150px;
+      height: auto;
+      margin: 0 0 14px -6px;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .empty-title.tclaw {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1f2329;
+      margin: 0 0 22px;
+      letter-spacing: 0.2px;
     }
     .empty-chips {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 9px;
-      margin-top: 20px;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 0;
+    }
+    .empty-chips .action-chip {
+      background: #ffffff;
+      border: 1px solid #ececf0;
+      border-radius: 14px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 400;
+      color: #1f2329;
+      gap: 7px;
+      box-shadow: none;
+    }
+    .empty-chips .action-chip:hover {
+      border-color: #c9d8ff;
+      background: #f7faff;
+      color: var(--brand-blue);
+    }
+    .empty-chips .action-chip svg {
+      flex-shrink: 0;
     }
     .empty-emblem {
       width: 56px;
@@ -2300,13 +2334,12 @@
         drawerBodyEl.innerHTML = `
           <div class="drawer-empty">
             ${noPerm ? '<div class="drawer-notice">暂无当前会话的查看权限，无法生成内容总结。你仍可直接向我提问。</div>' : ''}
-            <div class="empty-emblem">🦞</div>
-            <div class="empty-title">问问TCLaw，边聊边用 AI</div>
-            <div class="empty-subtitle">结合当前会话随时提问或梳理重点，<br/>切换聊天不打断。</div>
+            <img class="empty-mascot" src="assets/tclaw-mascot.png" alt="TCLaw" />
+            <div class="empty-title tclaw">TCLaw，你的专属AI同事</div>
             <div class="empty-chips">
-              ${emptyChips.map(c => `
-                <button class="action-chip ${c.highlight ? 'highlight' : ''}" data-prompt="${c.prompt}">
-                  ${c.label}
+              ${emptyChips.map((c, i) => `
+                <button class="action-chip" data-prompt="${c.prompt}">
+                  ${i === 0 ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3M7 9h6M7 13h10"/></svg>' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>'}<span>${c.label.replace(/^[^\u4e00-\u9fa5A-Za-z]+\s*/, '')}</span>
                 </button>
               `).join('')}
             </div>
