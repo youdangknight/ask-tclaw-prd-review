@@ -2301,15 +2301,8 @@
       const lastAiMsg = [...state.drawerMessages].reverse().find(m => m.role === 'ai' && !m.streaming);
       let chips = [];
 
-      // If switching to a session different from the last AI summary, highlight the new session chip!
-      const lastSummarySessionId = lastAiMsg ? lastAiMsg.sessionId : null;
-      const switchedContext = state.drawerMessages.length > 0 && lastSummarySessionId && lastSummarySessionId !== session.id;
-
-      if (switchedContext) {
-        const label = session.type === 'dm' ? `✨ 总结与${session.name}的聊天` : `✨ 总结 ${session.name} 群聊`;
-        chips.push({ label, prompt: label.replace('✨ ', ''), highlight: true });
-        chips.push({ label: '📋 提取我的待办', prompt: '提取我的待办' });
-      } else if (lastAiMsg && lastAiMsg.followUps && lastAiMsg.followUps.length > 0) {
+      // Follow-up suggestions only; no session-switch shortcut chips in conversation state
+      if (lastAiMsg && lastAiMsg.followUps && lastAiMsg.followUps.length > 0) {
         chips = lastAiMsg.followUps.map(f => ({ label: f, prompt: f }));
       }
 

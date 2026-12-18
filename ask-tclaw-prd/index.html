@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>T信增加快捷入口“问问TCLaw” · Living PRD</title>
-<link rel="stylesheet" href="review.css?v=3">
+<link rel="stylesheet" href="review.css?v=4">
 </head>
 <body>
 <header class="topbar">
@@ -112,11 +112,11 @@
   <h3>跨会话切换（流程）</h3>
   <svg class="fig" viewBox="0 0 400 96" role="img" aria-label="跨会话切换流程">
     <g class="fl"><rect x="2" y="28" width="82" height="38" rx="8"/><rect x="104" y="28" width="82" height="38" rx="8"/><rect x="206" y="28" width="82" height="38" rx="8"/><rect x="308" y="28" width="90" height="38" rx="8" class="hl2"/></g>
-    <g class="t-fl"><text x="43" y="51">抽屉打开</text><text x="145" y="51">切换左侧会话</text><text x="247" y="51">不清空对话流</text><text x="353" y="46">胶囊刷新</text><text x="353" y="59">+来源标签</text></g>
+    <g class="t-fl"><text x="43" y="51">抽屉打开</text><text x="145" y="51">切换左侧会话</text><text x="247" y="51">不清空对话流</text><text x="353" y="46">更新关联标签</text><text x="353" y="59">+来源标签</text></g>
     <g class="arrow"><path d="M86 47h16"/><path d="M188 47h16"/><path d="M290 47h16"/></g>
   </svg>
-  <p>切到单聊：胶囊变为「总结与XX的聊天」「提取我的待办」；切回群聊恢复群胶囊。点击后在当前对话流追加指令与回答，回答底部带来源标签。</p>
-  <button class="link" data-go="switch" data-focus="C-02">查看胶囊刷新</button>
+  <p>切换会话后仅更新输入框内「已关联」标签；输入框上方不再出现切换会话快捷胶囊（场景胶囊只在空状态/新对话出现）。想总结新会话可直接输入，或点「＋」新对话。回答底部带来源标签，区分所属会话。</p>
+  <button class="link" data-go="switch" data-focus="C-03">查看关联标签更新</button>
 </section>
 
 <section class="card" id="sec-edge">
@@ -124,7 +124,7 @@
   <table class="tbl"><thead><tr><th>场景</th><th>处理</th></tr></thead><tbody>
     <tr><td>无消息 / 空会话</td><td>提示「当前范围暂无消息记录，你可以直接向我提问」；无效总结类胶囊置灰/隐藏</td></tr>
     <tr><td>消息过多</td><td>透明截断：首句说明已优先总结的范围（建议近15天或最近300条，先触发者为准，待 T信确认）</td></tr>
-    <tr><td>关闭再打开</td><td>保留对话流、草稿、滚动位置；期间切换会话则刷新胶囊</td></tr>
+    <tr><td>关闭再打开</td><td>保留对话流、草稿、滚动位置；期间切换会话则更新「已关联」标签</td></tr>
     <tr><td>手动停止</td><td>保留已输出文本，末尾标注「（已停止生成）」</td></tr>
     <tr><td>网络/服务异常</td><td>错误卡片 +「重试」，不丢输入</td></tr>
     <tr><td>取消关联 ×</td><td>通用对话；切换会话自动重新吸附</td></tr></tbody></table>
@@ -160,10 +160,12 @@
   </aside>
 </main>
 <div class="toast" id="toast"></div>
-<script src="prd-data.js?v=3"></script>
-<script src="review.js?v=3"></script>
+<script src="prd-data.js?v=4"></script>
+<script src="review.js?v=4"></script>
 </body>
 </html>
+
+
 
 
 
