@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T信增加快捷入口“问问TCLaw” · Living PRD</title>
+<link rel="stylesheet" href="review.css?v=1">
+</head>
+<body>
+<header class="topbar">
+  <div class="tb-left">
+    <div class="brand"><span class="logo">🦞</span><span class="brand-name">TCLaw</span></div>
+    <nav class="crumb" aria-label="面包屑">
+      <span class="crumb-item">T信</span><span class="crumb-sep">/</span>
+      <button class="crumb-item crumb-cur" id="crumbBtn" aria-haspopup="true">问问TCLaw <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+      <div class="menu" id="wsMenu" hidden>
+        <div class="menu-group">T信</div>
+        <div class="menu-item cur">T信增加快捷入口“问问TCLaw” <em>v1.0</em></div>
+      </div>
+    </nav>
+  </div>
+  <div class="seg" role="tablist" id="modeSeg">
+    <button role="tab" data-mode="proto">原型</button>
+    <button role="tab" data-mode="ann" class="on" id="annTab">标注 <b id="annCount">0</b></button>
+  </div>
+  <div class="tb-right">
+    <select id="verSel" aria-label="版本"></select>
+    <button class="icon-btn" id="docToggle" title="收起/展开文档" aria-pressed="true">
+      <svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="3" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3v12" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="split" id="split">
+  <section class="proto-pane" id="protoPane">
+    <div class="toolbar">
+      <select id="sceneSel" aria-label="场景"></select>
+      <div class="zoom">
+        <button id="zOut" title="缩小">−</button>
+        <button id="zPct" title="点击恢复适应">100%</button>
+        <button id="zIn" title="放大">+</button>
+      </div>
+    </div>
+    <div class="stage-scroll" id="stageScroll">
+      <div class="stage-inner" id="stageInner">
+        <div class="frame-wrap" id="frameWrap"><iframe id="protoFrame" title="问问TCLaw 原型" scrolling="no"></iframe><div class="focus-box" id="focusBox" hidden></div></div>
+        <svg class="lines" id="lines"></svg>
+        <div class="ann-layer" id="annLayer"></div>
+      </div>
+    </div>
+  </section>
+  <div class="resizer" id="resizer" title="拖动调整宽度"></div>
+  <aside class="doc-pane" id="docPane">
+    <div class="doc-head">
+      <h1 id="docTitle">v1.0（第一期） · PRD</h1>
+      <a id="openProto" class="open-proto" target="_blank" rel="noopener" title="独立打开原型">↗ 打开原型</a>
+    </div>
+    <div class="doc-actions"><button class="btn-copy" id="copyBtn">复制当前页给 AI</button><span id="copyTip" class="copy-tip"></span></div>
+    <div class="doc-stat" id="docStat"></div>
+    <details class="changes" id="changes"><summary>本版改动 <b id="chCount">0</b></summary><ul id="chList"></ul></details>
+    <div class="doc-scroll" id="docScroll">
+
+<section class="card" id="sec-base">
+  <h3>模块定位与主流程</h3>
+  <p><b>T信增加快捷入口“问问TCLaw”</b>：在 T信聊天窗口顶栏新增个人私密的 AI 伴随入口，点击后右侧滑出抽屉，自动绑定当前会话，支持边聊天边总结、追问、提取待办。</p>
+  <p class="flow">点击入口 → 抽屉绑定当前会话 → 点场景胶囊（自动发送）→ 结构化回答 + 来源 → 追问 / 切换会话继续。</p>
+  <p class="meta">第一期范围：纯对话；不做历史记录、展开按钮、加入行动工作台。</p>
+</section>
+
+<section class="card" id="sec-entry">
+  <h3>入口与互斥（前后对照）</h3>
+  <svg class="fig" viewBox="0 0 400 150" role="img" aria-label="群聊布局前后对照">
+    <text x="4" y="12" class="t-cap">之前：群聊四栏</text>
+    <g class="b"><rect x="4" y="18" width="14" height="120"/><rect x="22" y="18" width="40" height="120"/><rect x="66" y="18" width="80" height="120"/><rect x="150" y="18" width="40" height="120" class="hl"/></g>
+    <text x="150" y="150" class="t-sm">群信息侧栏</text>
+    <path d="M196 78h20" class="arrow"/><path d="M212 73l6 5-6 5" class="arrow" fill="none"/>
+    <text x="224" y="12" class="t-cap">之后：打开抽屉</text>
+    <g class="b"><rect x="224" y="18" width="14" height="120"/><rect x="242" y="18" width="30" height="120"/><rect x="276" y="18" width="60" height="120"/><rect x="340" y="18" width="56" height="120" class="hl2"/></g>
+    <text x="340" y="150" class="t-sm">问问TCLaw 抽屉</text>
+  </svg>
+  <p>群聊：抽屉与群信息侧栏<b>共用右侧辅助区</b>，打开时临时隐藏侧栏，关闭后恢复此前状态；单聊：聊天区左收，右侧抽屉形成三栏。</p>
+  <table class="tbl"><thead><tr><th>维度</th><th>TCLaw机器人</th><th>问问TCLaw</th></tr></thead><tbody>
+    <tr><td>可见性</td><td>全群公开</td><td>个人私密</td></tr>
+    <tr><td>范围</td><td>已拉入机器人的群</td><td>所有群聊 / 单聊</td></tr>
+    <tr><td>点击</td><td>查看配置 / @ 提示</td><td>右侧滑出抽屉</td></tr></tbody></table>
+  <button class="link" data-go="empty" data-focus="A-01">查看入口按钮</button>
+</section>
+
+<section class="card" id="sec-drawer">
+  <h3>抽屉结构与交互</h3>
+  <ul>
+    <li>顶栏：左「问问TCLaw」标题；右仅「＋ 新对话」「× 关闭」。</li>
+    <li>宽度：左边缘拖拽调整，默认 400px，建议 360–640px（待设计确认）。</li>
+    <li>「＋」直接开启空白对话，无历史归档；「×」关闭保留对话流与草稿，再开续接。</li>
+    <li>输入框：内嵌「已关联：当前会话」标签，×取消后为通用对话，切换会话自动重新吸附；控件与 TCLaw 现有一致。</li>
+  </ul>
+  <button class="link" data-go="empty" data-focus="A-07">查看拖拽把手</button>
+</section>
+
+<section class="card" id="sec-chip">
+  <h3>场景胶囊与自动发送</h3>
+  <table class="tbl"><thead><tr><th>胶囊</th><th>自动发送的提示词</th></tr></thead><tbody>
+    <tr><td>总结当前群聊</td><td>帮我总结今天的群聊，列出主要讨论、已确认的结论和需要跟进的事项。</td></tr>
+    <tr><td>提取我的待办</td><td>帮我整理本群本周需要跟进的待办，列出事项、负责人和截止时间。群里没明确的信息请标为「未明确」。</td></tr>
+    <tr><td>总结当前聊天（单聊）</td><td>同上，“群聊/本群”改为“聊天/本聊天”。</td></tr></tbody></table>
+  <p>用户气泡展示完整提示词；回答：总结＝主要讨论 / 已确认结论 / 需跟进事项；待办＝事项 / 负责人 / 截止时间表，缺失项标「未明确」。溯源文案按「今天」「本周」对应范围。</p>
+  <button class="link" data-go="summary" data-focus="B-02">查看结构化回答</button>
+</section>
+
+<section class="card" id="sec-switch">
+  <h3>跨会话切换（流程）</h3>
+  <svg class="fig" viewBox="0 0 400 96" role="img" aria-label="跨会话切换流程">
+    <g class="fl"><rect x="2" y="28" width="82" height="38" rx="8"/><rect x="104" y="28" width="82" height="38" rx="8"/><rect x="206" y="28" width="82" height="38" rx="8"/><rect x="308" y="28" width="90" height="38" rx="8" class="hl2"/></g>
+    <g class="t-fl"><text x="43" y="51">抽屉打开</text><text x="145" y="51">切换左侧会话</text><text x="247" y="51">不清空对话流</text><text x="353" y="46">胶囊刷新</text><text x="353" y="59">+来源标签</text></g>
+    <g class="arrow"><path d="M86 47h16"/><path d="M188 47h16"/><path d="M290 47h16"/></g>
+  </svg>
+  <p>切到单聊：胶囊变为「总结与XX的聊天」「提取我的待办」；切回群聊恢复群胶囊。点击后在当前对话流追加指令与回答，回答底部带来源标签。</p>
+  <button class="link" data-go="switch" data-focus="C-02">查看胶囊刷新</button>
+</section>
+
+<section class="card" id="sec-edge">
+  <h3>边界与异常规则</h3>
+  <table class="tbl"><thead><tr><th>场景</th><th>处理</th></tr></thead><tbody>
+    <tr><td>无权限 / 已退群</td><td>不越权读取；提示「暂无当前会话的查看权限，无法生成内容总结」</td></tr>
+    <tr><td>无消息 / 空会话</td><td>提示「当前范围暂无消息记录，你可以直接向我提问」；无效总结类胶囊置灰/隐藏</td></tr>
+    <tr><td>消息过多</td><td>透明截断：首句说明已优先总结的范围（建议近15天或最近300条，先触发者为准，待 T信确认）</td></tr>
+    <tr><td>关闭再打开</td><td>保留对话流、草稿、滚动位置；期间切换会话则刷新胶囊</td></tr>
+    <tr><td>手动停止</td><td>保留已输出文本，末尾标注「（已停止生成）」</td></tr>
+    <tr><td>网络/服务异常</td><td>错误卡片 +「重试」，不丢输入</td></tr>
+    <tr><td>取消关联 ×</td><td>通用对话；切换会话自动重新吸附</td></tr></tbody></table>
+  <button class="link" data-go="edge" data-focus="D-02">查看取消关联</button>
+</section>
+
+<section class="card" id="sec-deps">
+  <h3>T信接口待确认依赖项</h3>
+  <table class="tbl"><thead><tr><th>#</th><th>依赖</th><th>建议</th><th>状态</th></tr></thead><tbody id="depBody"></tbody></table>
+</section>
+
+<section class="card" id="sec-qa">
+  <h3>回归用例（摘要）</h3>
+  <ul>
+    <li>群聊打开/关闭抽屉：群信息侧栏隐藏并恢复。</li>
+    <li>点两个胶囊：自动发送完整提示词，回答结构正确。</li>
+    <li>抽屉打开时群→单聊：对话流保留，胶囊与关联标签更新。</li>
+    <li>＋ 新对话为空白；× 后再开续接；拖拽调宽受最小/最大限制。</li>
+    <li>普通群（无机器人）入口可用。</li>
+  </ul>
+</section>
+
+<details class="card phase2" id="sec-p2">
+  <summary>二期规划（不在 v1.0 范围）</summary>
+  <ul>
+    <li>回答中的待办「加入 / 同步至行动工作台」。</li>
+    <li>历史记录（按今天 / 昨天 / 更早分组回溯）。</li>
+    <li>抽屉展开 / 分屏态。</li>
+    <li>跨群 @ 引用与「深度思考」复杂跨群分析。</li>
+  </ul>
+</details>
+    </div>
+  </aside>
+</main>
+<div class="toast" id="toast"></div>
+<script src="prd-data.js?v=1"></script>
+<script src="review.js?v=1"></script>
+</body>
+</html>

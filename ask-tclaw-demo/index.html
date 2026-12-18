@@ -1,0 +1,2865 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>T信 - 问问TCLaw 交互原型 Demo</title>
+  <style>
+    :root {
+      --bg-window: #f2f3f5;
+      --bg-rail: #f5f6f8;
+      --bg-white: #ffffff;
+      --bg-chat: #f7f8fa;
+      --bg-hover: #eff0f1;
+      --bg-active: #e6e8eb;
+      --bg-bubble-other: #f2f3f5;
+      --bg-bubble-self: #e8f1ff;
+      --border-color: #e5e6eb;
+      --text-primary: #1f2329;
+      --text-secondary: #646a73;
+      --text-muted: #8f959e;
+      --brand-blue: #3370ff;
+      --brand-blue-hover: #245bdb;
+      --brand-blue-light: #eef4ff;
+      --ai-purple: #635bff;
+      --ai-gradient: linear-gradient(135deg, #3370ff 0%, #7b61ff 100%);
+      --bot-red-bg: #fff0f0;
+      --bot-red-border: #ffccc7;
+      --bot-red-text: #cf1322;
+      --success-green: #00b42a;
+      --success-bg: #e8ffea;
+      --shadow-sm: 0 2px 8px rgba(31, 35, 41, 0.06);
+      --shadow-md: 0 6px 20px rgba(31, 35, 41, 0.1);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      color: var(--text-primary);
+      background: #dfe2e8;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(143, 149, 158, 0.35);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(143, 149, 158, 0.55);
+    }
+
+    /* Top Window Bar */
+    .window-bar {
+      height: 36px;
+      background: var(--bg-window);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      flex-shrink: 0;
+    }
+
+    .window-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .txin-logo {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4b8bff 0%, #8a5bff 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(51, 112, 255, 0.3);
+    }
+
+    .window-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .demo-reset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      border: 1px solid #d0d3d9;
+      background: #ffffff;
+      color: var(--text-secondary);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .demo-reset-btn:hover {
+      border-color: var(--brand-blue);
+      color: var(--brand-blue);
+      background: var(--brand-blue-light);
+    }
+
+    .win-ctrl {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .win-ctrl:hover {
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    /* App Container */
+    .app-shell {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      background: var(--bg-white);
+    }
+
+    /* Left Panel (Workspace Header + Rail + Session List + User Footer) */
+    .left-panel {
+      width: 288px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border-color);
+      background: var(--bg-white);
+    }
+
+    .workspace-header {
+      height: 46px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-rail);
+      flex-shrink: 0;
+    }
+
+    .ws-title-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ws-title {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .ws-badge {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #e8eaed;
+      color: var(--text-secondary);
+    }
+
+    .ws-icons {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.15s, color 0.15s;
+    }
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .icon-btn.active {
+      background: var(--brand-blue-light);
+      color: var(--brand-blue);
+    }
+
+    .left-body {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    /* Far-left Icon Rail */
+    .nav-rail {
+      width: 48px;
+      background: var(--bg-rail);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0;
+      gap: 6px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .rail-item {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s;
+    }
+    .rail-item:hover {
+      background: #e8eaed;
+      color: var(--text-primary);
+    }
+    .rail-item.active {
+      background: #ffe8e6;
+      color: #e03e36;
+    }
+    .rail-divider {
+      width: 22px;
+      height: 1px;
+      background: var(--border-color);
+      margin: 4px 0;
+    }
+
+    /* Session List */
+    .session-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg-white);
+    }
+
+    .session-tabs {
+      height: 36px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #f0f1f3;
+      flex-shrink: 0;
+    }
+
+    .tab-list {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .tab-item {
+      cursor: pointer;
+      padding: 4px 0;
+      position: relative;
+    }
+    .tab-item.active {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .tab-item.active::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--brand-blue);
+      border-radius: 1px;
+    }
+
+    .session-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    .session-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.12s;
+      margin-bottom: 2px;
+    }
+    .session-item:hover {
+      background: var(--bg-hover);
+    }
+    .session-item.active {
+      background: var(--bg-active);
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 12px;
+      color: #fff;
+      position: relative;
+    }
+    .avatar-sm {
+      width: 26px;
+      height: 26px;
+      font-size: 10px;
+    }
+    .avatar-xs {
+      width: 18px;
+      height: 18px;
+      font-size: 9px;
+    }
+
+    .session-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .session-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 3px;
+    }
+    .session-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .bot-tag {
+      font-size: 10px;
+      padding: 0 4px;
+      border-radius: 3px;
+      background: #fff2e8;
+      color: #d46b08;
+      border: 1px solid #ffd591;
+      flex-shrink: 0;
+    }
+    .session-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .session-preview {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* User Footer */
+    .user-footer {
+      height: 44px;
+      padding: 0 12px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-rail);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    /* Main Chat Area */
+    .chat-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 360px;
+      background: var(--bg-white);
+      position: relative;
+    }
+
+    .chat-header {
+      height: 52px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      background: var(--bg-white);
+    }
+
+    .chat-title-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .chat-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-meta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .online-badge {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #f0efff;
+      color: #635bff;
+      border: 1px solid #d9d6ff;
+    }
+
+    .chat-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Existing TCLaw Bot Pill (Group only) */
+    .tclaw-bot-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px 4px 6px;
+      border-radius: 16px;
+      background: var(--bot-red-bg);
+      border: 1px solid var(--bot-red-border);
+      color: var(--bot-red-text);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tclaw-bot-pill:hover {
+      background: #ffe1df;
+    }
+
+    /* NEW: Ask TCLaw Entry Button */
+    .ask-tclaw-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 16px;
+      border: 1px solid #c9d8ff;
+      background: linear-gradient(135deg, #f3f7ff 0%, #f5f2ff 100%);
+      color: #2f54eb;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.18s;
+      box-shadow: 0 1px 3px rgba(51, 112, 255, 0.1);
+    }
+    .ask-tclaw-btn:hover {
+      border-color: var(--brand-blue);
+      background: linear-gradient(135deg, #e8f0ff 0%, #ece6ff 100%);
+      transform: translateY(-0.5px);
+    }
+    .ask-tclaw-btn.active {
+      background: var(--ai-gradient);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 2px 8px rgba(99, 91, 255, 0.3);
+    }
+
+    /* Tooltip */
+    [data-tooltip] {
+      position: relative;
+    }
+    [data-tooltip]:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(31, 35, 41, 0.9);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 400;
+      padding: 4px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    /* Announcement Banner */
+    .announcement-bar {
+      height: 32px;
+      padding: 0 16px;
+      background: #fafafa;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+    }
+    .announcement-bar a {
+      color: var(--brand-blue);
+      text-decoration: none;
+    }
+
+    /* Chat Body + Optional Group Info Sidebar */
+    .chat-workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    .chat-stream-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg-white);
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      user-select: text;
+    }
+
+    .time-divider {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin: 4px 0;
+    }
+
+    .msg-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      max-width: 82%;
+    }
+    .msg-row.self {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+    .msg-content-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .msg-row.self .msg-content-wrap {
+      align-items: flex-end;
+    }
+    .msg-sender {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .msg-bubble {
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--bg-bubble-other);
+      color: var(--text-primary);
+      line-height: 1.55;
+      font-size: 13px;
+      word-break: break-word;
+    }
+    .msg-row.self .msg-bubble {
+      background: var(--bg-bubble-self);
+    }
+    .mention {
+      color: var(--brand-blue);
+      cursor: pointer;
+    }
+
+    /* Rich Card in Chat */
+    .chat-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 12px;
+      width: 260px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    .chat-card-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .chat-card-title {
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .chat-card-tags {
+      display: flex;
+      gap: 6px;
+      margin: 6px 0;
+    }
+    .mini-tag {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #eef4ff;
+      color: var(--brand-blue);
+    }
+    .chat-card-footer {
+      border-top: 1px solid #f0f1f3;
+      padding-top: 6px;
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .merged-record-card {
+      background: #f5f6f8;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 12px;
+      width: 250px;
+    }
+    .merged-record-title {
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    .merged-record-line {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.6;
+    }
+    .merged-record-foot {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid #e5e6eb;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Main Chat Input Area */
+    .chat-input-area {
+      border-top: 1px solid var(--border-color);
+      padding: 8px 16px 12px;
+      background: var(--bg-white);
+      flex-shrink: 0;
+    }
+    .chat-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .chat-textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      font-family: inherit;
+      font-size: 13px;
+      height: 50px;
+      color: var(--text-primary);
+      background: transparent;
+    }
+    .chat-input-footer {
+      display: flex;
+      justify-content: flex-end;
+    }
+    .main-send-btn {
+      padding: 5px 16px;
+      border-radius: 6px;
+      border: none;
+      background: #f2f3f5;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .main-send-btn.ready {
+      background: var(--brand-blue);
+      color: #fff;
+    }
+
+    /* Right Group Info Sidebar (shown in group chat when Ask TCLaw is closed) */
+    .group-info-sidebar {
+      width: 230px;
+      border-left: 1px solid var(--border-color);
+      background: var(--bg-white);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 12px;
+      flex-shrink: 0;
+    }
+    .group-info-sidebar.hidden {
+      display: none;
+    }
+    .gi-section {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f0f1f3;
+    }
+    .gi-title {
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .gi-link {
+      font-size: 11px;
+      color: var(--brand-blue);
+      word-break: break-all;
+      line-height: 1.5;
+    }
+    .gi-member {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+      font-size: 12px;
+    }
+    .role-tag {
+      font-size: 10px;
+      padding: 0 4px;
+      border-radius: 3px;
+      background: #eef4ff;
+      color: var(--brand-blue);
+    }
+
+    /* =======================================================
+       ASK TCLAW DRAWER (Right Side Panel)
+       ======================================================= */
+    .ask-drawer {
+      width: 0;
+      opacity: 0;
+      overflow: hidden;
+      border-left: 0 solid var(--border-color);
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      transition: width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.18s ease;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .ask-drawer.open {
+      width: var(--drawer-w, 410px);
+      opacity: 1;
+      border-left: 1px solid var(--border-color);
+      box-shadow: -4px 0 16px rgba(31, 35, 41, 0.05);
+    }
+    .ask-drawer.resizing {
+      transition: none;
+      user-select: none;
+    }
+    .drawer-resize-handle {
+      position: absolute;
+      left: -3px;
+      top: 0;
+      bottom: 0;
+      width: 7px;
+      cursor: col-resize;
+      z-index: 70;
+    }
+    .drawer-resize-handle::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: transparent;
+      transition: background 0.15s;
+    }
+    .drawer-resize-handle:hover::after,
+    .ask-drawer.resizing .drawer-resize-handle::after {
+      background: var(--brand-blue);
+    }
+
+    .drawer-header {
+      height: 52px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      background: #ffffff;
+    }
+    .drawer-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .lobster-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--ai-gradient);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .drawer-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .context-bound-pill {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 10px;
+      background: #f2f4f8;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 150px;
+      border: 1px solid #e5e7ec;
+    }
+    .drawer-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Drawer Body */
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: #fafbfc;
+      user-select: text;
+    }
+
+    /* Empty State */
+    .drawer-empty {
+      margin: auto;
+      text-align: center;
+      padding: 24px 16px;
+      max-width: 340px;
+    }
+    .empty-chips {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      margin-top: 20px;
+    }
+    .empty-emblem {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #eef4ff 0%, #f1edff 100%);
+      border: 1px solid #d9e4ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 4px 12px rgba(51, 112, 255, 0.08);
+    }
+    .empty-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+    .empty-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Drawer Messages */
+    .ai-msg-user {
+      align-self: flex-end;
+      background: var(--brand-blue);
+      color: #ffffff;
+      padding: 9px 13px;
+      border-radius: 12px 12px 2px 12px;
+      max-width: 85%;
+      font-size: 13px;
+      line-height: 1.5;
+      box-shadow: 0 1px 4px rgba(51, 112, 255, 0.2);
+    }
+
+    .ai-msg-assistant {
+      align-self: flex-start;
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .thinking-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ai-purple);
+      background: #f4f3ff;
+      padding: 4px 10px;
+      border-radius: 12px;
+      align-self: flex-start;
+    }
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ai-purple);
+      animation: pulse 1.2s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.3; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .stop-gen-btn {
+      margin-left: 6px;
+      border: 1px solid #d9d6ff;
+      background: #fff;
+      color: var(--text-secondary);
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .stop-gen-btn:hover {
+      color: var(--bot-red-text);
+      border-color: var(--bot-red-border);
+    }
+
+    .deep-think-box {
+      background: #f7f8fa;
+      border-left: 3px solid #b4b9c4;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* Structured AI Output */
+    .ai-prose {
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text-primary);
+    }
+    .ai-prose h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 10px 0 6px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .ai-prose p {
+      margin-bottom: 6px;
+    }
+
+    .ai-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 12px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+    .ai-table th {
+      background: #f5f6f8;
+      text-align: left;
+      padding: 6px 8px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-color);
+    }
+    .ai-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #f0f1f3;
+      vertical-align: top;
+      line-height: 1.45;
+    }
+    .ai-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Action Items */
+    .todo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 4px;
+    }
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #f8f9fb;
+      border: 1px solid #ebedf0;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    .todo-text {
+      flex: 1;
+      line-height: 1.4;
+      color: var(--text-primary);
+    }
+    .add-wb-btn {
+      flex-shrink: 0;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #c9d8ff;
+      background: #eef4ff;
+      color: var(--brand-blue);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .add-wb-btn:hover {
+      background: #dce8ff;
+    }
+    .add-wb-btn.added {
+      background: var(--success-bg);
+      border-color: #b7eb8f;
+      color: var(--success-green);
+      cursor: default;
+    }
+
+    /* Source Citation & Feedback Bar */
+    .ai-msg-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f0f1f3;
+    }
+    .source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: #f2f4f8;
+      color: var(--text-secondary);
+    }
+    .feedback-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .fb-btn {
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      border-radius: 5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+    .fb-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .fb-btn.active {
+      color: var(--brand-blue);
+      background: var(--brand-blue-light);
+    }
+
+    /* History View inside Drawer */
+    .history-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .history-group-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .history-card {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-bottom: 6px;
+    }
+    .history-card:hover {
+      border-color: var(--brand-blue);
+      background: #fafcff;
+    }
+    .history-card-title {
+      font-weight: 500;
+      font-size: 13px;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .history-card-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Drawer Footer (Context Chips + Input Box) */
+    .drawer-footer {
+      padding: 10px 14px 10px;
+      background: #ffffff;
+      border-top: 1px solid var(--border-color);
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .input-context-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px dashed #eceef2;
+    }
+
+    .context-bound-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #f2f5ff;
+      color: #2f54eb;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 220px;
+      border: 1px solid #d6e4ff;
+    }
+    .context-bound-pill.unbound {
+      background: #f7f8fa;
+      color: var(--text-muted);
+      border-color: #e5e6eb;
+      cursor: pointer;
+    }
+    .context-bound-pill.unbound:hover {
+      color: var(--brand-blue);
+      border-color: #c9d8ff;
+    }
+    .ctx-close-x {
+      cursor: pointer;
+      opacity: 0.65;
+      font-size: 11px;
+      margin-left: 2px;
+      line-height: 1;
+    }
+    .ctx-close-x:hover {
+      opacity: 1;
+    }
+
+    .context-chips-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .context-chips-bar.vertical {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .action-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 16px;
+      border: 1px solid #dfe3eb;
+      background: #ffffff;
+      color: var(--text-primary);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      max-width: 100%;
+    }
+    .action-chip:hover {
+      border-color: var(--brand-blue);
+      background: var(--brand-blue-light);
+      color: var(--brand-blue);
+    }
+    .action-chip.highlight {
+      border-color: #c9d8ff;
+      background: #f5f8ff;
+      color: #245bdb;
+      font-weight: 500;
+    }
+
+    .drawer-input-box {
+      border: 1px solid #e2e4e9;
+      border-radius: 14px;
+      padding: 10px 12px 8px;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(31, 35, 41, 0.03);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .drawer-input-box:focus-within {
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 2px rgba(51, 112, 255, 0.1);
+    }
+
+    .drawer-textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 44px;
+      max-height: 100px;
+      color: var(--text-primary);
+    }
+    .drawer-textarea::placeholder {
+      color: #a4a9b3;
+    }
+
+    .drawer-input-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+    .input-tools-left {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+    .tclaw-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 7px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: #4e5969;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .tclaw-tool-btn:hover {
+      background: #f2f3f5;
+      color: var(--text-primary);
+    }
+    .tclaw-tool-btn.active {
+      background: var(--brand-blue-light);
+      color: var(--brand-blue);
+      font-weight: 500;
+    }
+    .tool-sep {
+      width: 1px;
+      height: 14px;
+      background: #e5e6eb;
+      margin: 0 3px;
+    }
+    .input-tools-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .drawer-send-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: #f2f3f5;
+      color: #c9cdd4;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: not-allowed;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+    .drawer-send-btn.ready {
+      background: var(--brand-blue);
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .drawer-send-btn.ready:hover {
+      background: var(--brand-blue-hover);
+    }
+    .mode-dropdown {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 110px;
+      width: 190px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      padding: 5px;
+      z-index: 55;
+      display: none;
+    }
+    .mode-dropdown.open {
+      display: block;
+    }
+    .tools-dropdown {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 65px;
+      width: 210px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      padding: 5px;
+      z-index: 55;
+      display: none;
+    }
+    .tools-dropdown.open {
+      display: block;
+    }
+
+    .disclaimer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 7px;
+    }
+
+    /* Slash & Mention Popovers */
+    .command-popover {
+      position: absolute;
+      bottom: calc(100% + 4px);
+      left: 14px;
+      right: 14px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      padding: 6px;
+      z-index: 50;
+      display: none;
+    }
+    .command-popover.open {
+      display: block;
+    }
+    .popover-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 4px 8px;
+    }
+    .popover-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .popover-item:hover {
+      background: var(--brand-blue-light);
+      color: var(--brand-blue);
+    }
+    .popover-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Bot Info Modal/Popover */
+    .bot-popover {
+      position: absolute;
+      top: 56px;
+      right: 140px;
+      width: 280px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      padding: 12px;
+      z-index: 60;
+      display: none;
+    }
+    .bot-popover.open {
+      display: block;
+    }
+
+    .drawer-notice{background:#fff7e8;border:1px solid #ffe1b3;color:#a15c00;font-size:12px;line-height:1.5;padding:8px 10px;border-radius:8px;margin-bottom:10px;}
+    .drawer-error-card{background:#fff1f0;border:1px solid #ffccc7;color:#cf1322;font-size:12px;padding:10px 12px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+    .drawer-error-card button{border:1px solid #ffa39e;background:#fff;color:#cf1322;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:12px;}
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 48px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(31, 35, 41, 0.9);
+      color: #ffffff;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s;
+      z-index: 999;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Window Title Bar -->
+  <div class="window-bar">
+    <div class="window-brand">
+      <div class="txin-logo">T</div>
+      <span>T信</span>
+    </div>
+    <div class="window-actions">
+      <button class="demo-reset-btn" id="resetDemoBtn" title="重置演示数据与对话状态">
+        <span>↺</span>
+        <span>重置演示数据</span>
+      </button>
+      <div class="win-ctrl" title="置顶">📌</div>
+      <div class="win-ctrl" title="最小化">─</div>
+      <div class="win-ctrl" title="最大化">□</div>
+      <div class="win-ctrl" title="关闭">✕</div>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="app-shell">
+
+    <!-- Left Panel: Workspace + Nav Rail + Session List -->
+    <div class="left-panel">
+      <div class="workspace-header">
+        <div class="ws-title-group">
+          <span class="ws-title">实业 AI 工作台</span>
+          <span class="ws-badge">正式版</span>
+        </div>
+        <div class="ws-icons">
+          <button class="icon-btn" title="帮助">?</button>
+          <button class="icon-btn" title="搜索">🔍</button>
+          <button class="icon-btn" title="新建">+</button>
+        </div>
+      </div>
+
+      <div class="left-body">
+        <!-- Far-left Rail -->
+        <div class="nav-rail">
+          <div class="rail-item" title="消息">💬</div>
+          <div class="rail-item" title="最近">🕒</div>
+          <div class="rail-item" title="工作台">🧭</div>
+          <div class="rail-item" title="AI 助手">✨</div>
+          <div class="rail-item" title="更多">⋯</div>
+          <div class="rail-divider"></div>
+          <div class="rail-item active" title="T信消息">T</div>
+          <div class="rail-item" title="云文档">📄</div>
+          <div class="rail-item" title="云盘">☁️</div>
+          <div class="rail-item" title="视频会议">📹</div>
+          <div class="rail-item" title="通讯录">👥</div>
+          <div class="rail-item" title="日程">📅</div>
+          <div class="rail-item" title="应用">⊞</div>
+          <div class="rail-item" title="收藏">☆</div>
+          <div class="rail-item" title="TCLaw 机器人">🤖</div>
+        </div>
+
+        <!-- Session List -->
+        <div class="session-col">
+          <div class="session-tabs">
+            <div class="tab-list">
+              <span class="tab-item active">全部</span>
+              <span class="tab-item">未读</span>
+              <span class="tab-item">待处理 5</span>
+              <span class="tab-item">@我</span>
+            </div>
+            <button class="icon-btn" style="width:22px;height:22px;" title="发起群聊">+</button>
+          </div>
+          <div class="session-list" id="sessionList"></div>
+        </div>
+      </div>
+
+      <!-- Bottom User Footer -->
+      <div class="user-footer">
+        <div class="user-profile">
+          <div class="avatar avatar-sm" style="background: #13c2c2;">王敏</div>
+          <span>王敏</span>
+        </div>
+        <div style="display:flex;gap:2px;">
+          <button class="icon-btn" title="通知">🔔</button>
+          <button class="icon-btn" title="勿扰">🌙</button>
+          <button class="icon-btn" title="设置">☰</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Chat Area -->
+    <div class="chat-main">
+      <div class="chat-header" id="chatHeader"></div>
+      <div class="announcement-bar" id="announcementBar"></div>
+
+      <div class="chat-workspace">
+        <div class="chat-stream-col">
+          <div class="chat-messages" id="chatMessages"></div>
+          <div class="chat-input-area">
+            <div class="chat-toolbar">
+              <div class="toolbar-left">
+                <button class="icon-btn" title="表情">☺</button>
+                <button class="icon-btn" title="格式">Aa</button>
+                <button class="icon-btn" title="截图">✂</button>
+                <button class="icon-btn" title="文件">📁</button>
+                <button class="icon-btn" title="图片">🖼</button>
+                <button class="icon-btn" title="@提及">@</button>
+              </div>
+              <div class="toolbar-left">
+                <button class="icon-btn" title="语音通话">📞</button>
+                <button class="icon-btn" title="展开">⤢</button>
+              </div>
+            </div>
+            <textarea class="chat-textarea" id="mainChatInput" placeholder="输入消息... (按 Enter 发送到当前聊天)"></textarea>
+            <div class="chat-input-footer">
+              <button class="main-send-btn" id="mainSendBtn">发送</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Group Info Sidebar (shown in group chats when Ask TCLaw drawer is closed) -->
+        <div class="group-info-sidebar" id="groupInfoSidebar">
+          <div class="gi-section">
+            <div class="gi-title"><span>群公告</span><span style="color:var(--text-muted);cursor:pointer;">✕</span></div>
+            <div class="gi-link">
+              prd: <a href="javascript:void(0)">https://tclaw-workspace.netlify.app/#w=ai-create</a><br/><br/>
+              设计稿: <a href="javascript:void(0)">https://mastergo.com/file/204854671456461?fileOpenFrom=home&page_id=5046%3A273466</a>
+            </div>
+          </div>
+          <div class="gi-section">
+            <div class="gi-title"><span>群空间</span><span>›</span></div>
+          </div>
+          <div>
+            <div class="gi-title"><span>成员 (19)</span><span>🔍 ＋</span></div>
+            <div class="gi-member"><div class="avatar avatar-xs" style="background:#eb2f96;">杭</div><span>杭泰方</span><span class="role-tag">群主</span></div>
+            <div class="gi-member"><div class="avatar avatar-xs" style="background:#13c2c2;">王</div><span>王敏</span><span class="role-tag">管理员</span></div>
+            <div class="gi-member"><div class="avatar avatar-xs" style="background:#722ed1;">曾</div><span>曾博</span></div>
+            <div class="gi-member"><div class="avatar avatar-xs" style="background:#52c41a;">钟</div><span>钟贵方</span></div>
+            <div class="gi-member"><div class="avatar avatar-xs" style="background:#faad14;">赵</div><span>赵建立</span></div>
+            <div class="gi-member"><div class="avatar avatar-xs" style="background:#1677ff;">李</div><span>李志博</span></div>
+            <div class="gi-member"><div class="avatar avatar-xs" style="background:#597ef7;">王</div><span>王泽宇</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Existing Group Bot Popover -->
+      <div class="bot-popover" id="botPopover">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <strong style="font-size:13px;color:var(--bot-red-text);">🦞 TCLaw机器人（群内公开协作）</strong>
+          <span style="cursor:pointer;color:var(--text-muted);" onclick="toggleBotPopover(false)">✕</span>
+        </div>
+        <p style="font-size:12px;color:var(--text-secondary);line-height:1.5;margin-bottom:8px;">
+          在群内发送 <code>@TCLaw机器人</code> 可公开派发任务，结果所有人可见。<br/>
+          如需<strong>个人私密总结、跨会话提问或提取个人待办</strong>，请点击右侧 <strong>「问问TCLaw」</strong> 抽屉。
+        </p>
+        <button class="action-chip highlight" style="width:100%;justify-content:center;" onclick="toggleBotPopover(false); openDrawer();">
+          ✨ 打开「问问TCLaw」私密工作台
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Drawer: Ask TCLaw -->
+    <aside class="ask-drawer" id="askDrawer">
+      <div class="drawer-resize-handle" id="drawerResizeHandle" title="拖拽调整宽度"></div>
+      <div class="drawer-header">
+        <div class="drawer-title-wrap">
+          <div class="lobster-badge">🦞</div>
+          <span class="drawer-title">问问TCLaw</span>
+        </div>
+        <div class="drawer-actions">
+          <button class="icon-btn" id="newChatBtn" title="新对话">＋</button>
+          <button class="icon-btn" id="closeDrawerBtn" title="关闭">✕</button>
+        </div>
+      </div>
+
+      <div class="drawer-body" id="drawerBody"></div>
+
+      <div class="drawer-footer">
+        <!-- Slash / Mention Popovers -->
+        <div class="command-popover" id="slashPopover">
+          <div class="popover-title">/ 快捷技能</div>
+          <div class="popover-item" data-skill="总结近期消息"><span>📝 总结近期消息</span><span class="popover-desc">按时间倒序生成表格总结</span></div>
+          <div class="popover-item" data-skill="提取待办事项"><span>📋 提取待办事项</span><span class="popover-desc">智能识别群聊/单聊待办事项</span></div>
+          <div class="popover-item" data-skill="梳理决策与分歧"><span>⚖️ 梳理决策与分歧</span><span class="popover-desc">提炼已确认结论与待定项</span></div>
+          <div class="popover-item" data-skill="生成周报/日报"><span>📊 生成今日工作汇报</span><span class="popover-desc">一键整理进展与明日计划</span></div>
+          <div class="popover-item" data-skill="翻译"><span>🌐 翻译为英文摘要</span><span class="popover-desc">中英双语重点提炼</span></div>
+        </div>
+
+        <div class="command-popover" id="mentionPopover">
+          <div class="popover-title">@ 引用更多资料与会话</div>
+          <div class="popover-item" data-ref="@TCLaw AI创作工作台"><span>👥 @TCLaw AI创作工作台</span><span class="popover-desc">群聊记录</span></div>
+          <div class="popover-item" data-ref="@王泽宇"><span>👤 @王泽宇</span><span class="popover-desc">单聊记录</span></div>
+          <div class="popover-item" data-ref="@群公告PRD与设计稿"><span>📄 @群公告PRD与设计稿</span><span class="popover-desc">云文档</span></div>
+          <div class="popover-item" data-ref="@TCLaw行动工作台"><span>✅ @TCLaw行动工作台</span><span class="popover-desc">现有待办</span></div>
+        </div>
+
+        <!-- Context-Aware Chips / Follow-up Chips (shown during active conversation or session switch) -->
+        <div class="context-chips-bar" id="contextChipsBar"></div>
+
+        <!-- Mode & Tools Dropdowns -->
+        <div class="mode-dropdown" id="modeDropdown">
+          <div class="popover-item" data-mode="fast"><span>🚀 极速</span><span class="popover-desc">默认 · 快速响应</span></div>
+          <div class="popover-item" data-mode="deep"><span>🧠 深度思考</span><span class="popover-desc">复杂推理分析</span></div>
+        </div>
+        <div class="tools-dropdown" id="toolsDropdown">
+          <div class="popover-item" id="toolSlashBtn"><span>/ 调用快捷指令</span><span class="popover-desc">总结/待办</span></div>
+          <div class="popover-item" id="toolMentionBtn"><span>@ 指定技能和知识库</span><span class="popover-desc">跨会话引用</span></div>
+        </div>
+
+        <!-- Input Box (TCLaw native style with embedded context pill) -->
+        <div class="drawer-input-box">
+          <div class="input-context-bar" id="inputContextBar">
+            <span class="context-bound-pill" id="drawerContextPill">👥 已关联：TCLaw AI创作工作台 <span class="ctx-close-x" id="unbindCtxBtn" title="取消关联">✕</span></span>
+          </div>
+          <textarea
+            class="drawer-textarea"
+            id="drawerInput"
+            placeholder="@ 指定技能和知识库，/ 调用快捷指令"
+          ></textarea>
+          <div class="drawer-input-toolbar">
+            <div class="input-tools-left">
+              <button class="tclaw-tool-btn" id="attachBtn" title="上传附件">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              </button>
+              <span class="tool-sep"></span>
+              <button class="tclaw-tool-btn" id="screenshotBtn" title="截图">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+                <span>截图</span>
+              </button>
+              <button class="tclaw-tool-btn" id="toolsBtn" title="工具与技能">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                <span>工具</span>
+              </button>
+              <button class="tclaw-tool-btn" id="modeBtn" title="切换响应模式">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
+                <span id="modeLabel">极速</span>
+                <span style="font-size:10px;opacity:0.7;">▾</span>
+              </button>
+            </div>
+            <div class="input-tools-right">
+              <button class="tclaw-tool-btn" id="micBtn" title="语音输入">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              </button>
+              <button class="drawer-send-btn" id="drawerSendBtn" title="发送">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="disclaimer">内容由 TCLaw AI 生成，仅供参考</div>
+      </div>
+    </aside>
+
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================
+    // 1. Mock Data (T信 Sessions & Messages)
+    // =========================================================
+    const SESSIONS = [
+      {
+        id: 'group-ai-create',
+        type: 'group',
+        name: 'TCLaw AI创作工作台',
+        members: 19,
+        spaces: 0,
+        hasBot: true,
+        avatarText: '创作',
+        avatarBg: 'linear-gradient(135deg, #4b8bff, #52c41a)',
+        time: '11:55',
+        preview: '李志博: 现在已经录入了 但是晚上发版...',
+        announcement: 'prd: https://tclaw-workspace.netlify.app/#w=ai-create  设计稿: https://mastergo.com/file/204854671456461?fileOpenFrom=home',
+        messages: [
+          {
+            sender: '赵建立',
+            avatarBg: '#faad14',
+            avatarText: '建立',
+            time: '11:39',
+            self: false,
+            text: 'ModelDeck 侧可以配合提供模型能力查询及实际生效的生成参数返回，具体参数持久化及多轮复用的实现还需要 Deerflow 侧一起评估下。<span class="mention">@杭泰方</span> 方哥，看下这样可以实现吗'
+          },
+          {
+            sender: '李志博',
+            avatarBg: '#1677ff',
+            avatarText: '志博',
+            time: '11:55',
+            self: false,
+            divider: '11:55',
+            text: '<span class="mention">@赵建立</span> 目前maas侧这里需要今天晚上发布才能上线Nano Banana 3'
+          },
+          {
+            sender: '李志博',
+            avatarBg: '#1677ff',
+            avatarText: '志博',
+            time: '11:55',
+            self: false,
+            card: {
+              title: 'maas/gemini-nano-b...',
+              sub: '支持: gemini-nano-banana-3',
+              tags: ['支持视觉', '文生图'],
+              qpm: 'QUM',
+              price: '¥ 10.00'
+            }
+          },
+          {
+            sender: '李志博',
+            avatarBg: '#1677ff',
+            avatarText: '志博',
+            time: '11:55',
+            self: false,
+            text: '现在已经录入了 但是晚上发版后才能调用'
+          }
+        ]
+      },
+      {
+        id: 'group-action-wb',
+        type: 'group',
+        name: 'TCLaw 行动工作台',
+        members: 12,
+        spaces: 1,
+        hasBot: true,
+        avatarText: '行动',
+        avatarBg: 'linear-gradient(135deg, #36cfc9, #3370ff)',
+        time: '11:41',
+        preview: '王泽宇: 1',
+        announcement: '行动工作台需求同步：第一期先上线问问TCLaw对话入口。',
+        messages: [
+          {
+            sender: '王泽宇',
+            avatarBg: '#597ef7',
+            avatarText: '泽宇',
+            time: '11:38',
+            self: false,
+            text: '行动工作台接口已联调完成，支持直接接收来自「问问TCLaw」的待办卡片写入。'
+          },
+          {
+            sender: '王敏',
+            avatarBg: '#13c2c2',
+            avatarText: '王敏',
+            time: '11:40',
+            self: true,
+            text: '好的，我这边在「问问TCLaw」抽屉里加上「问问TCLaw」入口。'
+          },
+          {
+            sender: '王泽宇',
+            avatarBg: '#597ef7',
+            avatarText: '泽宇',
+            time: '11:41',
+            self: false,
+            text: '1'
+          }
+        ]
+      },
+      {
+        id: 'bot-msg',
+        type: 'bot',
+        name: 'TCLaw消息...',
+        hasBot: false,
+        isBot: true,
+        avatarText: '🦞',
+        avatarBg: '#ff4d4f',
+        time: '11:10',
+        preview: '🦞 嗨~ TCLaw 龙虾打卡提醒...',
+        messages: [
+          {
+            sender: 'TCLaw消息推送',
+            avatarBg: '#ff4d4f',
+            avatarText: '🦞',
+            time: '11:10',
+            self: false,
+            text: '🦞 嗨~ 今日行动工作台还有 2 项待办待跟进，记得及时处理哦！'
+          }
+        ]
+      },
+      {
+        id: 'dm-wangzeyu',
+        type: 'dm',
+        name: '王泽宇',
+        online: true,
+        avatarText: '泽宇',
+        avatarBg: 'linear-gradient(135deg, #6b73ff, #000dff)',
+        time: '11:52',
+        preview: '好的',
+        messages: [
+          {
+            sender: '王敏',
+            avatarBg: '#13c2c2',
+            avatarText: '王敏',
+            time: '10:45',
+            self: true,
+            text: '嗯嗯，改成空'
+          },
+          {
+            sender: '王泽宇',
+            avatarBg: '#597ef7',
+            avatarText: '泽宇',
+            time: '10:47',
+            self: false,
+            divider: '10:47',
+            mergedRecord: {
+              title: '群聊的聊天记录',
+              lines: [
+                '刘俊伟: @叶健 @谢荣聪 谢工&叶...',
+                '叶健: 收到，第4个这个怎么理解呢？',
+                '刘俊伟: [回复]@叶健 第四个就是...'
+              ]
+            }
+          },
+          {
+            sender: '王泽宇',
+            avatarBg: '#597ef7',
+            avatarText: '泽宇',
+            time: '10:48',
+            self: false,
+            text: '这个能力我们能支持嘛'
+          },
+          {
+            sender: '王泽宇',
+            avatarBg: '#597ef7',
+            avatarText: '泽宇',
+            time: '10:48',
+            self: false,
+            text: '这不就是我昨天跟你说的那个'
+          },
+          {
+            sender: '王敏',
+            avatarBg: '#13c2c2',
+            avatarText: '王敏',
+            time: '10:58',
+            self: true,
+            divider: '10:58',
+            text: '嗯嗯，我们设计一下'
+          },
+          {
+            sender: '王泽宇',
+            avatarBg: '#597ef7',
+            avatarText: '泽宇',
+            time: '11:52',
+            self: false,
+            divider: '11:52',
+            text: '现在归档是已解决和未解决都归档是吧'
+          },
+          {
+            sender: '王敏',
+            avatarBg: '#13c2c2',
+            avatarText: '王敏',
+            time: '11:52',
+            self: true,
+            text: '是的'
+          },
+          {
+            sender: '王泽宇',
+            avatarBg: '#597ef7',
+            avatarText: '泽宇',
+            time: '11:52',
+            self: false,
+            text: '好的'
+          }
+        ]
+      },
+      {
+        id: 'group-agri',
+        type: 'group',
+        name: 'T信农业专版',
+        members: 28,
+        spaces: 0,
+        hasBot: false,
+        avatarText: '农业',
+        avatarBg: '#cf1322',
+        time: '12:15',
+        preview: '肖艳蓉: [回复]是不是复制...',
+        announcement: '普通群聊（未拉入 TCLaw 机器人），依然可使用右上角「问问TCLaw」私密工作台！',
+        messages: [
+          {
+            sender: '肖艳蓉',
+            avatarBg: '#eb2f96',
+            avatarText: '艳蓉',
+            time: '12:15',
+            self: false,
+            text: '这个群没有加 TCLaw 机器人，但大家依然可以用右上角「问问TCLaw」自己总结群消息。'
+          }
+        ]
+      },
+      {
+        id: 'group-fusion',
+        type: 'group',
+        name: 'TCLaw+T信融合 ...',
+        members: 16,
+        spaces: 2,
+        hasBot: true,
+        avatarText: '融合',
+        avatarBg: 'linear-gradient(135deg, #13c2c2, #722ed1)',
+        time: '12:10',
+        preview: '童子轩: [收到]',
+        announcement: '聚焦 T信 × TCLaw 原生侧边栏能力融合与交互规范评审。',
+        messages: [
+          {
+            sender: '童子轩',
+            avatarBg: '#722ed1',
+            avatarText: '子轩',
+            time: '12:10',
+            self: false,
+            text: '[收到] 右侧抽屉方案已同步至设计评审会。'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================
+    // 2. App State
+    // =========================================================
+    let state = {
+      activeSessionId: 'group-ai-create',
+      drawerOpen: false,
+      drawerWidth: 410,
+      showingHistory: false,
+      deepThink: false,
+      contextBound: true,
+      drawerMessages: [], // { id, role: 'user'|'ai', text, html, todos, source, followUps, thinkingText, stopped }
+      addedTodos: new Set(),
+      streamingTimer: null,
+      isStreaming: false
+    };
+
+
+    // =========================================================
+    // 3. DOM References
+    // =========================================================
+    const sessionListEl = document.getElementById('sessionList');
+    const chatHeaderEl = document.getElementById('chatHeader');
+    const announcementBarEl = document.getElementById('announcementBar');
+    const chatMessagesEl = document.getElementById('chatMessages');
+    const groupInfoSidebarEl = document.getElementById('groupInfoSidebar');
+    const askDrawerEl = document.getElementById('askDrawer');
+    const drawerContextPillEl = document.getElementById('drawerContextPill');
+    const drawerBodyEl = document.getElementById('drawerBody');
+    const contextChipsBarEl = document.getElementById('contextChipsBar');
+    const drawerInputEl = document.getElementById('drawerInput');
+    const drawerSendBtnEl = document.getElementById('drawerSendBtn');
+    const slashPopoverEl = document.getElementById('slashPopover');
+    const mentionPopoverEl = document.getElementById('mentionPopover');
+    const botPopoverEl = document.getElementById('botPopover');
+
+    // =========================================================
+    // 4. Render Functions
+    // =========================================================
+    function getActiveSession() {
+      return SESSIONS.find(s => s.id === state.activeSessionId) || SESSIONS[0];
+    }
+
+    function renderSessions() {
+      sessionListEl.innerHTML = SESSIONS.map(s => `
+        <div class="session-item ${s.id === state.activeSessionId ? 'active' : ''}" data-id="${s.id}">
+          <div class="avatar" style="background: ${s.avatarBg};">${s.avatarText}</div>
+          <div class="session-info">
+            <div class="session-top">
+              <div class="session-name">
+                <span>${s.name}</span>
+                ${s.isBot ? '<span class="bot-tag">机器人</span>' : ''}
+              </div>
+              <span class="session-time">${s.time}</span>
+            </div>
+            <div class="session-preview">${s.preview}</div>
+          </div>
+        </div>
+      `).join('');
+
+      sessionListEl.querySelectorAll('.session-item').forEach(el => {
+        el.addEventListener('click', () => selectSession(el.dataset.id));
+      });
+    }
+
+    function renderChatArea() {
+      const session = getActiveSession();
+      const isGroup = session.type === 'group';
+
+      // Header
+      chatHeaderEl.innerHTML = `
+        <div class="chat-title-area">
+          <span class="chat-title">${session.name}</span>
+          ${isGroup ? `
+            <span class="chat-meta-badge">👤 ${session.members}</span>
+            <span class="chat-meta-badge">📁 ${session.spaces}</span>
+          ` : ''}
+          ${session.online ? `<span class="online-badge">在线</span>` : ''}
+        </div>
+        <div class="chat-actions">
+          ${session.hasBot ? `
+            <button class="tclaw-bot-pill" id="botPillBtn" title="群内 @TCLaw 公开协作">
+              <span>🦞</span>
+              <span>TCLaw机器人</span>
+            </button>
+          ` : ''}
+          <button class="ask-tclaw-btn ${state.drawerOpen ? 'active' : ''}" id="askTclawEntryBtn" data-tooltip="问问TCLaw (Ctrl+J)">
+            <span>✨</span>
+            <span>问问TCLaw</span>
+          </button>
+          ${isGroup ? `
+            <button class="icon-btn" title="收藏">☆</button>
+            <button class="icon-btn" title="群文件">📁</button>
+            <button class="icon-btn" title="应用">⊞</button>
+          ` : `
+            <button class="icon-btn" title="视频通话">📹</button>
+            <button class="icon-btn" title="创建群聊">👥+</button>
+            <button class="icon-btn" title="文件与记录">📁</button>
+          `}
+          <button class="icon-btn" title="更多">⋯</button>
+        </div>
+      `;
+
+      // Bind header buttons
+      const askBtn = document.getElementById('askTclawEntryBtn');
+      if (askBtn) {
+        askBtn.addEventListener('click', () => toggleDrawer());
+      }
+      const botPill = document.getElementById('botPillBtn');
+      if (botPill) {
+        botPill.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleBotPopover();
+        });
+      }
+
+      // Announcement bar
+      if (isGroup && session.announcement) {
+        announcementBarEl.style.display = 'flex';
+        announcementBarEl.innerHTML = `<span>📢</span><span>${session.announcement}</span>`;
+      } else {
+        announcementBarEl.style.display = 'none';
+      }
+
+      // Group info sidebar visibility (mutually exclusive with Ask TCLaw drawer)
+      if (isGroup && !state.drawerOpen) {
+        groupInfoSidebarEl.classList.remove('hidden');
+      } else {
+        groupInfoSidebarEl.classList.add('hidden');
+      }
+
+      // Messages
+      chatMessagesEl.innerHTML = session.messages.map(m => {
+        let contentHtml = '';
+        if (m.card) {
+          contentHtml = `
+            <div class="chat-card">
+              <div class="chat-card-header">
+                <div class="avatar avatar-xs" style="background:#4285f4;">G</div>
+                <div>
+                  <div class="chat-card-title">${m.card.title}</div>
+                  <div style="font-size:11px;color:var(--text-muted);">${m.card.sub}</div>
+                </div>
+              </div>
+              <div class="chat-card-tags">
+                ${m.card.tags.map(t => `<span class="mini-tag">${t}</span>`).join('')}
+              </div>
+              <div class="chat-card-footer">
+                <span>并发上限: ${m.card.qpm}</span>
+                <span>价格: ${m.card.price}</span>
+              </div>
+            </div>
+          `;
+        } else if (m.mergedRecord) {
+          contentHtml = `
+            <div class="merged-record-card">
+              <div class="merged-record-title">${m.mergedRecord.title}</div>
+              ${m.mergedRecord.lines.map(l => `<div class="merged-record-line">${l}</div>`).join('')}
+              <div class="merged-record-foot">聊天记录</div>
+            </div>
+          `;
+        } else {
+          contentHtml = `<div class="msg-bubble">${m.text}</div>`;
+        }
+
+        return `
+          ${m.divider ? `<div class="time-divider">${m.divider}</div>` : ''}
+          <div class="msg-row ${m.self ? 'self' : ''}">
+            <div class="avatar avatar-sm" style="background:${m.avatarBg};">${m.avatarText}</div>
+            <div class="msg-content-wrap">
+              <div class="msg-sender">
+                <span>${m.sender}</span>
+                <span>${m.time}</span>
+              </div>
+              ${contentHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    }
+
+    function renderDrawerContext() {
+      const session = getActiveSession();
+      const icon = session.type === 'dm' ? '👤' : '👥';
+      if (state.contextBound) {
+        drawerContextPillEl.classList.remove('unbound');
+        drawerContextPillEl.innerHTML = `${icon} 已关联：${session.name} <span class="ctx-close-x" id="unbindCtxBtn" title="取消关联">✕</span>`;
+        drawerContextPillEl.title = `当前绑定会话: ${session.name}`;
+        document.getElementById('unbindCtxBtn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.contextBound = false;
+          renderDrawerContext();
+          showToast('已取消关联当前会话');
+        });
+      } else {
+        drawerContextPillEl.classList.add('unbound');
+        drawerContextPillEl.innerHTML = `＋ 关联「${session.name}」`;
+        drawerContextPillEl.title = '点击重新关联当前会话';
+      }
+    }
+
+    function getEmptyChips(session) {
+      if (session.type === 'dm') {
+        return [
+          { label: '✨ 总结当前聊天', prompt: `总结与${session.name}的聊天`, highlight: true },
+          { label: '📋 提取我的待办', prompt: '提取我的待办' }
+        ];
+      }
+      return [
+        { label: '✨ 总结当前群聊', prompt: '总结当前群聊', highlight: true },
+        { label: '📋 提取我的待办', prompt: '提取我的待办' }
+      ];
+    }
+
+    function renderContextChips() {
+      const session = getActiveSession();
+      if (state.showingHistory || state.drawerMessages.length === 0) {
+        contextChipsBarEl.classList.remove('vertical');
+        contextChipsBarEl.innerHTML = '';
+        return;
+      }
+
+      contextChipsBarEl.classList.remove('vertical');
+      const lastAiMsg = [...state.drawerMessages].reverse().find(m => m.role === 'ai' && !m.streaming);
+      let chips = [];
+
+      // If switching to a session different from the last AI summary, highlight the new session chip!
+      const lastSummarySessionId = lastAiMsg ? lastAiMsg.sessionId : null;
+      const switchedContext = state.drawerMessages.length > 0 && lastSummarySessionId && lastSummarySessionId !== session.id;
+
+      if (switchedContext) {
+        const label = session.type === 'dm' ? `✨ 总结与${session.name}的聊天` : `✨ 总结 ${session.name} 群聊`;
+        chips.push({ label, prompt: label.replace('✨ ', ''), highlight: true });
+        chips.push({ label: '📋 提取我的待办', prompt: '提取我的待办' });
+      } else if (lastAiMsg && lastAiMsg.followUps && lastAiMsg.followUps.length > 0) {
+        chips = lastAiMsg.followUps.map(f => ({ label: f, prompt: f }));
+      }
+
+      contextChipsBarEl.innerHTML = chips.map(c => `
+        <button class="action-chip ${c.highlight ? 'highlight' : ''}" data-prompt="${c.prompt}">
+          ${c.label}
+        </button>
+      `).join('');
+
+      contextChipsBarEl.querySelectorAll('.action-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sendDrawerMessage(btn.dataset.prompt);
+        });
+      });
+    }
+
+    function renderDrawerBody() {
+      if (state.drawerMessages.length === 0) {
+        const session = getActiveSession();
+        const emptyChips = getEmptyChips(session);
+        const noPerm = session.id === 'bot-msg';
+        drawerBodyEl.innerHTML = `
+          <div class="drawer-empty">
+            ${noPerm ? '<div class="drawer-notice">暂无当前会话的查看权限，无法生成内容总结。你仍可直接向我提问。</div>' : ''}
+            <div class="empty-emblem">🦞</div>
+            <div class="empty-title">问问TCLaw，边聊边用 AI</div>
+            <div class="empty-subtitle">结合当前会话随时提问或梳理重点，<br/>切换聊天不打断。</div>
+            <div class="empty-chips">
+              ${emptyChips.map(c => `
+                <button class="action-chip ${c.highlight ? 'highlight' : ''}" data-prompt="${c.prompt}">
+                  ${c.label}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        drawerBodyEl.querySelectorAll('.empty-chips .action-chip').forEach(btn => {
+          btn.addEventListener('click', () => sendDrawerMessage(btn.dataset.prompt));
+        });
+        return;
+      }
+
+      drawerBodyEl.innerHTML = state.drawerMessages.map(msg => {
+        if (msg.role === 'user') {
+          return `<div class="ai-msg-user">${escapeHtml(msg.text)}</div>`;
+        }
+        return `
+          <div class="ai-msg-assistant" id="msg-${msg.id}">
+            ${msg.streaming ? `
+              <div class="thinking-pill">
+                <span class="pulse-dot"></span>
+                <span>${msg.contextName ? `正在读取「${msg.contextName}」的消息…` : '正在思考…'}</span>
+                <button class="stop-gen-btn" onclick="stopStreaming('${msg.id}')">停止生成</button>
+              </div>
+            ` : ''}
+            ${msg.thinkingText ? `<div class="deep-think-box"><strong>🧠 深度思考过程：</strong>${msg.thinkingText}</div>` : ''}
+            <div class="ai-prose">${msg.html || ''}${msg.stopped ? ' <span style="color:var(--text-muted);">（已停止生成）</span>' : ''}</div>
+            ${(!msg.streaming && msg.todos && msg.todos.length > 0) ? `
+              <div>
+                <div style="font-size:12px;font-weight:600;margin-bottom:6px;">✅ 关键待办清单</div>
+                <div class="todo-list">
+                  ${msg.todos.map(t => `
+                      <div class="todo-item">
+                        <span class="todo-text">${t.text}</span>
+                        <button class="add-wb-btn copy-todo-btn" data-text="${escapeHtml(t.text)}">复制</button>
+                      </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+            ${!msg.streaming ? `
+              <div class="ai-msg-footer">
+                <span class="source-pill">📎 ${msg.source}</span>
+                <div class="feedback-bar">
+                  <button class="fb-btn" title="有帮助" onclick="toggleFb(this)">👍</button>
+                  <button class="fb-btn" title="需改进" onclick="toggleFb(this)">👎</button>
+                  <button class="fb-btn" title="复制内容" onclick="copyAiMsg('${msg.id}')">📋</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      drawerBodyEl.querySelectorAll('.copy-todo-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          navigator.clipboard?.writeText(btn.dataset.text).catch(() => {});
+          btn.classList.add('added');
+          btn.textContent = '已复制 ✓';
+          showToast('已复制待办事项');
+        });
+      });
+
+      drawerBodyEl.scrollTop = drawerBodyEl.scrollHeight;
+    }
+
+    // =========================================================
+    // 5. Interaction & Streaming Logic
+    // =========================================================
+    function selectSession(sessionId) {
+      state.activeSessionId = sessionId;
+      state.contextBound = true;
+      renderSessions();
+      renderChatArea();
+      renderDrawerContext();
+      if (state.drawerOpen && !state.showingHistory) {
+        if (state.drawerMessages.length === 0) {
+          renderDrawerBody();
+        }
+        renderContextChips();
+      }
+    }
+
+    function openDrawer() {
+      state.drawerOpen = true;
+      askDrawerEl.classList.add('open');
+      renderChatArea();
+      renderDrawerContext();
+      renderDrawerBody();
+      renderContextChips();
+    }
+
+    function closeDrawer() {
+      state.drawerOpen = false;
+      askDrawerEl.classList.remove('open');
+      renderChatArea();
+    }
+
+    function toggleDrawer() {
+      if (state.drawerOpen) closeDrawer();
+      else openDrawer();
+    }
+
+    function toggleBotPopover(force) {
+      const next = typeof force === 'boolean' ? force : !botPopoverEl.classList.contains('open');
+      botPopoverEl.classList.toggle('open', next);
+    }
+
+    const PROMPTS = {
+      groupSummary: '帮我总结今天的群聊，列出主要讨论、已确认的结论和需要跟进的事项。',
+      dmSummary: '帮我总结今天的聊天，列出主要讨论、已确认的结论和需要跟进的事项。',
+      groupTodo: '帮我整理本群本周需要跟进的待办，列出事项、负责人和截止时间。群里没明确的信息请标为「未明确」。',
+      dmTodo: '帮我整理本聊天本周需要跟进的待办，列出事项、负责人和截止时间。聊天里没明确的信息请标为「未明确」。'
+    };
+
+    function resolvePrompt(text, session) {
+      const isDm = session.type === 'dm';
+      if (text === PROMPTS.groupSummary || text === PROMPTS.dmSummary || text === PROMPTS.groupTodo || text === PROMPTS.dmTodo) return text;
+      if (/^总结(当前群聊|当前聊天|与.+的聊天|.+ 群聊)$/.test(text)) return isDm ? PROMPTS.dmSummary : PROMPTS.groupSummary;
+      if (text === '提取我的待办') return isDm ? PROMPTS.dmTodo : PROMPTS.groupTodo;
+      return text;
+    }
+
+    function buildStructuredResponse(prompt, session) {
+      const isDm = session.type === 'dm';
+      const target = isDm ? '聊天' : '群聊';
+
+      // Unbound: general conversation without chat context
+      if (!state.contextBound) {
+        return {
+          source: '未关联会话 · 通用对话',
+          html: `<p>当前未关联任何会话，我会以<strong>通用对话</strong>方式回答。</p><p>如需基于某个聊天内容总结或提取待办，请点击输入框内的「＋ 关联」，或直接切换左侧会话自动重新关联。</p>`,
+          todos: [],
+          followUps: []
+        };
+      }
+
+      // Todo extraction
+      if (prompt === PROMPTS.groupTodo || prompt === PROMPTS.dmTodo || (prompt.includes('待办') && !prompt.includes('总结'))) {
+        const rows = isDm ? [
+          ['把「已解决和未解决均归档」方案写入交互设计稿', '王敏', '未明确'],
+          ['同步第 4 项能力的设计稿初稿', '王敏', '未明确'],
+          ['确认第 4 项能力是否可支持', '王泽宇', '本周内']
+        ] : [
+          ['评估 ModelDeck 参数持久化及多轮复用实现', '杭泰方', '未明确'],
+          ['今晚发版后验证 Nano Banana 3 接口调用', '李志博', '今晚'],
+          ['核对群公告 PRD 与设计稿最新改动', '王敏', '未明确']
+        ];
+        return {
+          source: isDm ? `基于与「${session.name}」的聊天 · 本周` : `基于「${session.name}」 · 本周`,
+          html: `
+            <p>已整理${isDm ? '本聊天' : '本群'}本周需要跟进的待办，信息不明确处已标为「未明确」：</p>
+            <h4>✅ 待办清单</h4>
+            <table class="ai-table">
+              <thead><tr><th>事项</th><th style="width:64px;">负责人</th><th style="width:68px;">截止时间</th></tr></thead>
+              <tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2] === '未明确' ? '<span style="color:var(--text-muted);">未明确</span>' : r[2]}</td></tr>`).join('')}</tbody>
+            </table>
+          `,
+          todos: [],
+          followUps: ['只看我负责的', '把截止时间未明确的列出来']
+        };
+      }
+
+      // Summary
+      if (isDm) {
+        return {
+          source: `基于与「${session.name}」的聊天 · 今天`,
+          html: `
+            <p>已总结今天与 <strong>${session.name}</strong> 的聊天，核心内容如下：</p>
+            <h4>💡 主要讨论</h4>
+            <ul style="padding-left:18px;"><li>转发的群聊记录中第 4 项能力，讨论我方是否支持（10:47–10:58）</li><li>讨论问题归档规则：已解决与未解决是否都归档（11:52）</li></ul>
+            <h4>✔️ 已确认的结论</h4>
+            <ul style="padding-left:18px;"><li>当前归档口径：已解决和未解决<strong>均归档</strong></li><li>第 4 项能力由王敏先出设计方案</li></ul>
+            <h4>📌 需跟进的事项</h4>
+            <ul style="padding-left:18px;"><li>输出第 4 项能力的设计稿并同步给王泽宇</li><li>确认第 4 项能力的技术支持情况</li></ul>
+          `,
+          todos: [],
+          followUps: ['提取我的待办', '这个聊天里有哪些没确认的问题？']
+        };
+      }
+      return {
+        source: `基于「${session.name}」 · 今天`,
+        html: `
+          <p>已总结今天「<strong>${session.name}</strong>」的群聊，核心内容如下：</p>
+          <h4>💡 主要讨论</h4>
+          <ul style="padding-left:18px;"><li>ModelDeck 可配合提供模型能力查询及实际生效的生成参数返回（赵建立，11:39）</li><li>Nano Banana 3 在 MaaS 侧的上线节奏（李志博，11:55）</li></ul>
+          <h4>✔️ 已确认的结论</h4>
+          <ul style="padding-left:18px;"><li><code>maas/gemini-nano-banana-3</code> 已录入，需今晚发版后才能调用</li></ul>
+          <h4>📌 需跟进的事项</h4>
+          <ul style="padding-left:18px;"><li>参数持久化及多轮复用需与 Deerflow 侧联合评估，待 @杭泰方 回复</li><li>今晚发版后验证 Nano Banana 3 调用</li></ul>
+        `,
+        todos: [],
+        followUps: ['提取我的待办', '这个群里有哪些没确认的问题？']
+      };
+    }
+
+    function sendDrawerMessage(rawText) {
+      const text = (rawText || drawerInputEl.value).trim();
+      if (!text || state.isStreaming) return;
+
+      state.showingHistory = false;
+      if (!rawText) {
+        drawerInputEl.value = '';
+        updateSendBtnState();
+      }
+      hidePopovers();
+
+      const session = getActiveSession();
+      const fullText = resolvePrompt(text, session);
+      state.drawerMessages.push({
+        id: 'u-' + Date.now(),
+        role: 'user',
+        text: fullText
+      });
+
+      const aiId = 'a-' + Date.now();
+      const responsePlan = buildStructuredResponse(fullText, session);
+      const thinkingText = state.deepThink
+        ? `正在检索「${session.name}」上下文边界、识别角色发言意图并交叉核对时间线与待办责任人…`
+        : '';
+
+      const aiMsg = {
+        id: aiId,
+        role: 'ai',
+        sessionId: session.id,
+        contextName: state.contextBound ? session.name : '',
+        streaming: true,
+        thinkingText,
+        html: '',
+        todos: responsePlan.todos,
+        source: responsePlan.source,
+        followUps: responsePlan.followUps,
+        stopped: false
+      };
+
+      state.drawerMessages.push(aiMsg);
+      state.isStreaming = true;
+      renderDrawerBody();
+      renderContextChips();
+
+      // Simulate smooth chunked streaming of HTML
+      const fullHtml = responsePlan.html;
+      let cursor = 0;
+      const step = Math.max(12, Math.ceil(fullHtml.length / 22));
+
+      state.streamingTimer = setInterval(() => {
+        cursor += step;
+        if (cursor >= fullHtml.length) {
+          aiMsg.html = fullHtml;
+          aiMsg.streaming = false;
+          state.isStreaming = false;
+          clearInterval(state.streamingTimer);
+          state.streamingTimer = null;
+          renderDrawerBody();
+          renderContextChips();
+        } else {
+          // Ensure we don't cut in the middle of an HTML tag
+          let safeEnd = cursor;
+          const openTag = fullHtml.lastIndexOf('<', safeEnd);
+          const closeTag = fullHtml.lastIndexOf('>', safeEnd);
+          if (openTag > closeTag) {
+            const nextClose = fullHtml.indexOf('>', safeEnd);
+            if (nextClose !== -1) safeEnd = nextClose + 1;
+          }
+          aiMsg.html = fullHtml.slice(0, safeEnd);
+          const proseEl = document.querySelector(`#msg-${aiId} .ai-prose`);
+          if (proseEl) {
+            proseEl.innerHTML = aiMsg.html;
+            drawerBodyEl.scrollTop = drawerBodyEl.scrollHeight;
+          }
+        }
+      }, 45);
+    }
+
+    window.stopStreaming = function(aiId) {
+      if (state.streamingTimer) {
+        clearInterval(state.streamingTimer);
+        state.streamingTimer = null;
+      }
+      state.isStreaming = false;
+      const msg = state.drawerMessages.find(m => m.id === aiId);
+      if (msg) {
+        msg.streaming = false;
+        msg.stopped = true;
+      }
+      renderDrawerBody();
+      renderContextChips();
+    };
+
+    window.toggleFb = function(btn) {
+      btn.classList.toggle('active');
+    };
+
+    window.copyAiMsg = function(aiId) {
+      const msg = state.drawerMessages.find(m => m.id === aiId);
+      if (!msg) return;
+      const tmp = document.createElement('div');
+      tmp.innerHTML = msg.html;
+      navigator.clipboard?.writeText(tmp.innerText).catch(() => {});
+      showToast('已复制回答内容到剪贴板');
+    };
+
+    const modeDropdownEl = document.getElementById('modeDropdown');
+    const toolsDropdownEl = document.getElementById('toolsDropdown');
+
+    function hidePopovers() {
+      slashPopoverEl.classList.remove('open');
+      mentionPopoverEl.classList.remove('open');
+      modeDropdownEl.classList.remove('open');
+      toolsDropdownEl.classList.remove('open');
+    }
+
+    function updateSendBtnState() {
+      const hasVal = drawerInputEl.value.trim().length > 0;
+      drawerSendBtnEl.classList.toggle('ready', hasVal && !state.isStreaming);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // =========================================================
+    // 6. Event Listeners
+    // =========================================================
+    document.getElementById('newChatBtn').addEventListener('click', () => {
+      if (state.streamingTimer) clearInterval(state.streamingTimer);
+      state.isStreaming = false;
+      state.showingHistory = false;
+      state.drawerMessages = [];
+      renderDrawerBody();
+      renderContextChips();
+      showToast('已开启新对话');
+    });
+
+    document.getElementById('closeDrawerBtn').addEventListener('click', () => {
+      closeDrawer();
+    });
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      if (state.streamingTimer) clearInterval(state.streamingTimer);
+      state = {
+        activeSessionId: 'group-ai-create',
+        drawerOpen: false,
+        drawerWidth: 410,
+        showingHistory: false,
+        deepThink: false,
+        contextBound: true,
+        drawerMessages: [],
+        addedTodos: new Set(),
+        streamingTimer: null,
+        isStreaming: false
+      };
+      askDrawerEl.classList.remove('open');
+      askDrawerEl.style.removeProperty('--drawer-w');
+      document.getElementById('modeLabel').textContent = '极速';
+      document.getElementById('modeBtn').classList.remove('active');
+      drawerInputEl.value = '';
+      updateSendBtnState();
+      renderSessions();
+      renderChatArea();
+      showToast('演示数据已重置');
+    });
+
+    // Drawer Input & Popovers
+    drawerInputEl.addEventListener('input', () => {
+      updateSendBtnState();
+      const val = drawerInputEl.value;
+      if (val.endsWith('/')) {
+        slashPopoverEl.classList.add('open');
+        mentionPopoverEl.classList.remove('open');
+      } else if (val.endsWith('@')) {
+        mentionPopoverEl.classList.add('open');
+        slashPopoverEl.classList.remove('open');
+      } else {
+        hidePopovers();
+      }
+    });
+
+    drawerInputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendDrawerMessage();
+      }
+    });
+
+    drawerSendBtnEl.addEventListener('click', () => sendDrawerMessage());
+
+    document.getElementById('attachBtn').addEventListener('click', () => {
+      showToast('已打开附件选择器（演示模式）');
+    });
+
+    document.getElementById('screenshotBtn').addEventListener('click', () => {
+      showToast('截图功能已触发（演示模式）');
+    });
+
+    document.getElementById('micBtn').addEventListener('click', () => {
+      showToast('语音输入已就绪，请说话（演示模式）');
+    });
+
+    document.getElementById('toolsBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = toolsDropdownEl.classList.contains('open');
+      hidePopovers();
+      if (!isOpen) toolsDropdownEl.classList.add('open');
+    });
+
+    document.getElementById('modeBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = modeDropdownEl.classList.contains('open');
+      hidePopovers();
+      if (!isOpen) modeDropdownEl.classList.add('open');
+    });
+
+    document.getElementById('toolSlashBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      hidePopovers();
+      slashPopoverEl.classList.add('open');
+    });
+
+    document.getElementById('toolMentionBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      hidePopovers();
+      mentionPopoverEl.classList.add('open');
+    });
+
+    drawerContextPillEl.addEventListener('click', () => {
+      if (!state.contextBound) {
+        state.contextBound = true;
+        renderDrawerContext();
+        showToast('已重新关联当前会话');
+      }
+    });
+
+
+    modeDropdownEl.querySelectorAll('.popover-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const mode = item.dataset.mode;
+        state.deepThink = (mode === 'deep');
+        document.getElementById('modeLabel').textContent = state.deepThink ? '深度思考' : '极速';
+        document.getElementById('modeBtn').classList.toggle('active', state.deepThink);
+        hidePopovers();
+        showToast(state.deepThink ? '已切换至「深度思考」模式' : '已切换至「极速」模式');
+      });
+    });
+
+    slashPopoverEl.querySelectorAll('.popover-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const skill = item.dataset.skill;
+        hidePopovers();
+        sendDrawerMessage(skill);
+      });
+    });
+
+    mentionPopoverEl.querySelectorAll('.popover-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const ref = item.dataset.ref;
+        const cur = drawerInputEl.value.replace(/@$/, '');
+        drawerInputEl.value = `${cur}${ref} `;
+        drawerInputEl.focus();
+        updateSendBtnState();
+        hidePopovers();
+      });
+    });
+
+    // Main Chat Send (for interactive realism)
+    const mainChatInput = document.getElementById('mainChatInput');
+    const mainSendBtn = document.getElementById('mainSendBtn');
+    mainChatInput.addEventListener('input', () => {
+      mainSendBtn.classList.toggle('ready', mainChatInput.value.trim().length > 0);
+    });
+    function sendMainMessage() {
+      const text = mainChatInput.value.trim();
+      if (!text) return;
+      const session = getActiveSession();
+      session.messages.push({
+        sender: '王敏',
+        avatarBg: '#13c2c2',
+        avatarText: '王敏',
+        time: '刚刚',
+        self: true,
+        text: escapeHtml(text)
+      });
+      session.preview = `王敏: ${text}`;
+      session.time = '刚刚';
+      mainChatInput.value = '';
+      mainSendBtn.classList.remove('ready');
+      renderSessions();
+      renderChatArea();
+    }
+    mainSendBtn.addEventListener('click', sendMainMessage);
+    mainChatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMainMessage();
+      }
+    });
+
+    // Keyboard shortcut Ctrl/Cmd + J to toggle Ask TCLaw
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'j') {
+        e.preventDefault();
+        toggleDrawer();
+      }
+    });
+
+    // Click outside popovers to close
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.drawer-footer')) hidePopovers();
+      if (!e.target.closest('.bot-popover') && !e.target.closest('#botPillBtn')) {
+        toggleBotPopover(false);
+      }
+    });
+
+    // Drawer drag-to-resize (left edge)
+    (function initDrawerResize() {
+      const handle = document.getElementById('drawerResizeHandle');
+      const MIN_W = 340, MAX_W = 640;
+      let startX = 0, startW = 0, dragging = false;
+      handle.addEventListener('mousedown', (e) => {
+        dragging = true;
+        startX = e.clientX;
+        startW = askDrawerEl.getBoundingClientRect().width;
+        askDrawerEl.classList.add('resizing');
+        document.body.style.cursor = 'col-resize';
+        e.preventDefault();
+      });
+      document.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        const w = Math.min(MAX_W, Math.max(MIN_W, startW + (startX - e.clientX)));
+        state.drawerWidth = w;
+        askDrawerEl.style.setProperty('--drawer-w', w + 'px');
+      });
+      document.addEventListener('mouseup', () => {
+        if (!dragging) return;
+        dragging = false;
+        askDrawerEl.classList.remove('resizing');
+        document.body.style.cursor = '';
+      });
+    })();
+
+    // =========================================================
+    // 7. Initial Boot
+    // =========================================================
+    renderSessions();
+    renderChatArea();
+  </script>
+  <script src="../ask-tclaw-prd/prd-bridge.js"></script>
+</body>
+</html>
