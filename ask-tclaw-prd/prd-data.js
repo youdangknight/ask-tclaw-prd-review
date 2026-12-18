@@ -33,9 +33,7 @@ window.PRD = {
     { id: 'C-03', scene: 'switch', sel: '#drawerContextPill', title: '关联标签同步更新', body: '「已关联」标签随主窗口会话实时变更为当前单聊对象。', req: 'R-CTX' },
     { id: 'C-04', scene: 'switch', sel: '.ai-msg-assistant .source-pill', title: '来源可区分', body: '穿插问答时，每条回答的溯源标签标明所属会话，避免上下文混淆。', req: 'R-SRC' },
     { id: 'C-05', scene: 'switch', sel: '#askDrawer', title: '单聊三栏布局', body: '单聊聊天区向左收缩，右侧抽屉形成三栏；无群信息侧栏可互斥。', req: 'R-EXCL' },
-
-    { id: 'D-01', scene: 'edge', sel: '.drawer-notice', title: '无权限提示', body: '无权限 / 已退群 / 受限会话：不越权读取，抽屉提示「暂无当前会话的查看权限，无法生成内容总结」，仍可直接提问。', req: 'R-EDGE' },
-    { id: 'D-05', scene: 'edge', sel: '#askTclawEntryBtn', title: '入口保持可用', body: '即使当前会话受限，入口与通用提问能力不变；普通群（未加机器人）同样可用。', req: 'R-ENTRY' },
+        { id: 'D-05', scene: 'edge', sel: '#askTclawEntryBtn', title: '普通群同样可用', body: '未拉入 TCLaw机器人的群没有红色胶囊，但「问问TCLaw」入口与能力不变。', req: 'R-ENTRY' },
     { id: 'D-02', scene: 'edge', sel: '#unbindCtxBtn', title: '取消关联', body: '点 × 后为无会话上下文的通用对话；切换会话时自动重新吸附。', req: 'R-CTX' },
     { id: 'D-03', scene: 'edge', sel: '.drawer-notice-trunc', title: '无消息 / 超限截断', body: '无消息：提示「当前范围暂无消息记录，你可以直接向我提问」；超限：回答首句透明提示已优先总结的范围（待 T信确认能力）。', req: 'R-EDGE' },
     { id: 'D-04', scene: 'edge', sel: '.drawer-error-card', title: '网络 / 服务异常', body: '展示错误卡片与「重试」，不丢失已输入内容。', req: 'R-EDGE' }
@@ -65,11 +63,13 @@ window.PRD = {
   ],
   deps: [
     ['D1', '消息读取范围（今天/本周/近 N 天）与单次条数上限', '建议：先触发者为准（近15天或最近300条），超限透明提示', '待 T信确认实际能力'],
-    ['D2', '会话消息读取权限接口（含已退群、加密/外部受限群）', '无权限返回码 → 抽屉提示，不越权读取', '待 T信确认'],
+    ['D2', '会话消息读取权限（范围限于用户在T信可见消息，一期不设单独无权限提示UI）', '不越权读取会话消息', '待 T信确认'],
     ['D3', '主窗口会话切换事件（含会话 ID/类型/名称）', '用于刷新关联标签与胶囊', '待 T信确认'],
     ['D4', '顶栏操作区入口位挂载与宿主右侧辅助区（群信息侧栏）显隐控制', '用于互斥替换与恢复', '待 T信确认'],
     ['D5', '客户端生命周期内对话流/草稿的本地保留', '关闭再开续接，重启不保证', '待 T信确认']
   ]
 };
+
+
 
 

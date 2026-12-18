@@ -2330,10 +2330,8 @@
       if (state.drawerMessages.length === 0) {
         const session = getActiveSession();
         const emptyChips = getEmptyChips(session);
-        const noPerm = session.id === 'bot-msg';
         drawerBodyEl.innerHTML = `
           <div class="drawer-empty">
-            ${noPerm ? '<div class="drawer-notice">暂无当前会话的查看权限，无法生成内容总结。你仍可直接向我提问。</div>' : ''}
             <img class="empty-mascot" src="assets/tclaw-mascot.png" alt="TCLaw" />
             <div class="empty-title tclaw">TCLaw，你的专属AI同事</div>
             <div class="empty-chips">

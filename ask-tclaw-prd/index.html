@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>T信增加快捷入口“问问TCLaw” · Living PRD</title>
-<link rel="stylesheet" href="review.css?v=2">
+<link rel="stylesheet" href="review.css?v=3">
 </head>
 <body>
 <header class="topbar">
@@ -122,7 +122,6 @@
 <section class="card" id="sec-edge">
   <h3>边界与异常规则</h3>
   <table class="tbl"><thead><tr><th>场景</th><th>处理</th></tr></thead><tbody>
-    <tr><td>无权限 / 已退群</td><td>不越权读取；提示「暂无当前会话的查看权限，无法生成内容总结」</td></tr>
     <tr><td>无消息 / 空会话</td><td>提示「当前范围暂无消息记录，你可以直接向我提问」；无效总结类胶囊置灰/隐藏</td></tr>
     <tr><td>消息过多</td><td>透明截断：首句说明已优先总结的范围（建议近15天或最近300条，先触发者为准，待 T信确认）</td></tr>
     <tr><td>关闭再打开</td><td>保留对话流、草稿、滚动位置；期间切换会话则刷新胶囊</td></tr>
@@ -161,9 +160,10 @@
   </aside>
 </main>
 <div class="toast" id="toast"></div>
-<script src="prd-data.js?v=2"></script>
-<script src="review.js?v=2"></script>
+<script src="prd-data.js?v=3"></script>
+<script src="review.js?v=3"></script>
 </body>
 </html>
+
 
 
