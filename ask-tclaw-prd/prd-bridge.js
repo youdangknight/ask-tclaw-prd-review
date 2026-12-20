@@ -16,21 +16,17 @@
   async function runSummary() {
     await ensureOpen();
     var chip = $('.empty-chips .action-chip');
-    if (chip) { chip.click(); await waitFor(function () { return $('.ai-msg-assistant .source-pill'); }, 14000); await sleep(300); }
+    if (chip) { chip.click(); await waitFor(function () { return $('.ai-msg-assistant .ai-msg-footer'); }, 14000); await sleep(300); }
   }
   var scenes = {
     empty: async function () { await reset(); await toSession('group-ai-create'); await ensureOpen(); },
-    summary: async function () { await reset(); await toSession('group-ai-create'); await runSummary(); },
-    switch: async function () { await scenes.summary(); await toSession('dm-wangzeyu'); },
-    edge: async function () { await reset(); await toSession('group-agri'); await ensureOpen(); }
+    chat: async function () { await reset(); await toSession('group-ai-create'); await runSummary(); },
+    context: async function () { await scenes.chat(); await toSession('dm-wangzeyu'); await sleep(200); var p = $('#drawerContextPill'); if (p) p.click(); await sleep(250); }
   };
   function infer() {
-    var a = $('.session-item.active'), sid = a && a.getAttribute('data-id');
-    var ai = !!$('.ai-msg-assistant');
-    if (sid === 'group-agri') return 'edge';
-    if (sid === 'dm-wangzeyu' && ai) return 'switch';
-    if (ai) return 'summary';
-    return 'empty';
+    var ai = !!$('.ai-msg-assistant'), card = $('#ctxCard.open');
+    if (card) return 'context';
+    return ai ? 'chat' : 'empty';
   }
   function post(m) { try { parent.postMessage(m, '*'); } catch (e) {} }
   function visibleRect(sel) {
@@ -67,6 +63,8 @@
   ['transitionend','animationend'].forEach(function (n) { document.addEventListener(n, function () { if (!busy) post({ prd: 'changed' }); }, true); });
   window.addEventListener('load', function () { lastScene = infer(); post({ prd: 'hello', scene: lastScene }); });
 })();
+
+
 
 
 

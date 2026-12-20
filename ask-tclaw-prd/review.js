@@ -34,7 +34,6 @@
     P.versions.forEach(function (v) { $('#verSel').add(new Option(v.label, v.id)); });
     $('#verSel').value = S.ver; el.sceneSel.value = S.scene;
     el.frame.style.width = FW + 'px'; el.frame.style.height = FH + 'px';
-    $('#depBody').innerHTML = P.deps.map(function (d) { return '<tr>' + d.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('');
     $('#chList').innerHTML = P.changes.map(function (c) { return '<li data-id="' + c.id + '"><i>' + sceneOf(c.scene).name + '</i>' + c.text + '</li>'; }).join('');
     $('#chCount').textContent = P.changes.length;
     $('#docTitle').textContent = verObj().label + ' · PRD';
@@ -102,12 +101,16 @@
     });
     var needL = items.some(function (i) { return i.side === 'L'; }) ? CORR : 0;
     var needR = items.some(function (i) { return i.side === 'R'; }) ? CORR : 0;
-    var fit = Math.min((aw - 2 * PAD - needL - needR) / FW, (ah - 2 * PAD) / FH);
-    fit = Math.max(.25, Math.min(1, fit));
+    var PD = proto ? 10 : PAD;
+    var fit = Math.min((aw - 2 * PD - needL - needR) / FW, (ah - 2 * PD) / FH);
+    fit = Math.max(.25, Math.min(proto ? 3 : 1, fit));
     var sc = S.zoom || fit; if (S.zoom === null) S.fit = fit;
-    var fw = Math.floor(FW * sc), fh = Math.floor(FH * sc);
-    var cw = needL + fw + needR + 2 * PAD;
-    var x0 = PAD + needL + Math.max(0, Math.floor((aw - cw) / 2)), y0 = PAD, off = Math.max(0, Math.floor((aw - cw) / 2));
+    var FHe = FH;
+    if (proto) { if (S.zoom === null) { sc = Math.max(.25, Math.min(3, (aw - 2 * PD) / FW)); S.fit = sc; } FHe = Math.max(560, Math.floor((ah - 2 * PD) / sc)); }
+    el.frame.style.height = FHe + 'px';
+    var fw = Math.floor(FW * sc), fh = Math.floor(FHe * sc);
+    var cw = needL + fw + needR + 2 * PD;
+    var x0 = PD + needL + Math.max(0, Math.floor((aw - cw) / 2)), y0 = PD, off = Math.max(0, Math.floor((aw - cw) / 2));
     el.wrap.style.left = x0 + 'px'; el.wrap.style.top = y0 + 'px'; el.wrap.style.width = fw + 'px'; el.wrap.style.height = fh + 'px';
     el.frame.style.transform = 'scale(' + sc + ')';
     el.pct.textContent = Math.round(sc * 100) + '%';
@@ -193,7 +196,7 @@
     if (S.docOn) el.docScroll.scrollTop = savedTop;
     S.zoom = null; layout();
   }
-  function zoomBy(f) { var cur = S.zoom || S.fit || 1; S.zoom = Math.max(.25, Math.min(2, Math.round(cur * f * 100) / 100)); layout(); }
+  function zoomBy(f) { var cur = S.zoom || S.fit || 1; S.zoom = Math.max(.25, Math.min(3, Math.round(cur * f * 100) / 100)); layout(); }
 
   /* ---------- 复制给 AI ---------- */
   function buildCopy() {
@@ -202,8 +205,7 @@
     var chg = P.changes.map(function (x) { return '- ' + sceneOf(x.scene).name + '：' + x.text; }).join('\n');
     return ['# ' + P.module.name, '版本：' + v.label, '当前场景：' + sc.name + '（' + sc.desc + '）', '标注：' + c.all + '（舞台 ' + c.stage + ' / 其他 ' + c.other + '）', '',
       '## 本页标注', anns, '', '## 本版改动（' + v.label + '）', chg, '', '## 适用业务规则', P.rules.map(function (r, i) { return (i + 1) + '. ' + r; }).join('\n'), '',
-      '## T信接口待确认', P.deps.map(function (d) { return d[0] + ' ' + d[1] + '；' + d[2] + '（' + d[3] + '）'; }).join('\n'), '',
-      '## 二期（不在本版）', '加入行动工作台、历史记录、展开/分屏、跨群引用与深度思考。'].join('\n');
+      '## T信接口待确认', P.deps.map(function (d) { return d[0] + ' ' + d[1] + '（' + d[3] + '）'; }).join('\n')].join('\n');
   }
   function copy() {
     var t = buildCopy(), done = function (ok) { var tip = $('#copyTip'); tip.textContent = ok ? '已复制 ✓' : '复制失败，请手动选择'; setTimeout(function () { tip.textContent = ''; }, 2000); };
@@ -240,6 +242,12 @@
   setInterval(measure, 1200);
   init();
 })();
+
+
+
+
+
+
 
 
 

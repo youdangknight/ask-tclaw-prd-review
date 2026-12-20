@@ -880,6 +880,43 @@
       gap: 8px;
       min-width: 0;
     }
+    .header-mascot {
+      width: 30px;
+      height: 28px;
+      object-fit: contain;
+      flex-shrink: 0;
+      margin-right: -2px;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .ctx-card {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: calc(100% + 4px);
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      padding: 10px 12px;
+      z-index: 56;
+      display: none;
+    }
+    .ctx-card.open { display: block; }
+    .ctx-card-title { font-size: 12px; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+    .ctx-card-sub { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; }
+    .ctx-card pre {
+      margin: 0;
+      font-family: Consolas, "SFMono-Regular", Menlo, monospace;
+      font-size: 11.5px;
+      line-height: 1.7;
+      color: #1f2329;
+      background: #f7f8fa;
+      border-radius: 8px;
+      padding: 8px 10px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
     .lobster-badge {
       width: 24px;
       height: 24px;
@@ -1172,21 +1209,11 @@
     .ai-msg-footer {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       flex-wrap: wrap;
       gap: 8px;
       padding-top: 8px;
       border-top: 1px solid #f0f1f3;
-    }
-    .source-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 10px;
-      background: #f2f4f8;
-      color: var(--text-secondary);
     }
     .feedback-bar {
       display: flex;
@@ -1542,9 +1569,6 @@
       display: block;
     }
 
-    .drawer-notice{background:#fff7e8;border:1px solid #ffe1b3;color:#a15c00;font-size:12px;line-height:1.5;padding:8px 10px;border-radius:8px;margin-bottom:10px;}
-    .drawer-error-card{background:#fff1f0;border:1px solid #ffccc7;color:#cf1322;font-size:12px;padding:10px 12px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
-    .drawer-error-card button{border:1px solid #ffa39e;background:#fff;color:#cf1322;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:12px;}
 
     /* Toast */
     .toast {
@@ -1730,7 +1754,7 @@
       <div class="drawer-resize-handle" id="drawerResizeHandle" title="拖拽调整宽度"></div>
       <div class="drawer-header">
         <div class="drawer-title-wrap">
-          <div class="lobster-badge">🦞</div>
+          <img class="header-mascot" src="assets/tclaw-mascot.png" alt="TCLaw" />
           <span class="drawer-title">问问TCLaw</span>
         </div>
         <div class="drawer-actions">
@@ -1743,22 +1767,8 @@
 
       <div class="drawer-footer">
         <!-- Slash / Mention Popovers -->
-        <div class="command-popover" id="slashPopover">
-          <div class="popover-title">/ 快捷技能</div>
-          <div class="popover-item" data-skill="总结近期消息"><span>📝 总结近期消息</span><span class="popover-desc">按时间倒序生成表格总结</span></div>
-          <div class="popover-item" data-skill="提取待办事项"><span>📋 提取待办事项</span><span class="popover-desc">智能识别群聊/单聊待办事项</span></div>
-          <div class="popover-item" data-skill="梳理决策与分歧"><span>⚖️ 梳理决策与分歧</span><span class="popover-desc">提炼已确认结论与待定项</span></div>
-          <div class="popover-item" data-skill="生成周报/日报"><span>📊 生成今日工作汇报</span><span class="popover-desc">一键整理进展与明日计划</span></div>
-          <div class="popover-item" data-skill="翻译"><span>🌐 翻译为英文摘要</span><span class="popover-desc">中英双语重点提炼</span></div>
-        </div>
-
-        <div class="command-popover" id="mentionPopover">
-          <div class="popover-title">@ 引用更多资料与会话</div>
-          <div class="popover-item" data-ref="@TCLaw AI创作工作台"><span>👥 @TCLaw AI创作工作台</span><span class="popover-desc">群聊记录</span></div>
-          <div class="popover-item" data-ref="@王泽宇"><span>👤 @王泽宇</span><span class="popover-desc">单聊记录</span></div>
-          <div class="popover-item" data-ref="@群公告PRD与设计稿"><span>📄 @群公告PRD与设计稿</span><span class="popover-desc">云文档</span></div>
-          <div class="popover-item" data-ref="@TCLaw行动工作台"><span>✅ @TCLaw行动工作台</span><span class="popover-desc">现有待办</span></div>
-        </div>
+        <!-- 已关联：固定格式小卡片 -->
+        <div class="ctx-card" id="ctxCard"></div>
 
         <!-- Context-Aware Chips / Follow-up Chips (shown during active conversation or session switch) -->
         <div class="context-chips-bar" id="contextChipsBar"></div>
@@ -1767,10 +1777,6 @@
         <div class="mode-dropdown" id="modeDropdown">
           <div class="popover-item" data-mode="fast"><span>🚀 极速</span><span class="popover-desc">默认 · 快速响应</span></div>
           <div class="popover-item" data-mode="deep"><span>🧠 深度思考</span><span class="popover-desc">复杂推理分析</span></div>
-        </div>
-        <div class="tools-dropdown" id="toolsDropdown">
-          <div class="popover-item" id="toolSlashBtn"><span>/ 调用快捷指令</span><span class="popover-desc">总结/待办</span></div>
-          <div class="popover-item" id="toolMentionBtn"><span>@ 指定技能和知识库</span><span class="popover-desc">跨会话引用</span></div>
         </div>
 
         <!-- Input Box (TCLaw native style with embedded context pill) -->
@@ -2105,8 +2111,6 @@
     const contextChipsBarEl = document.getElementById('contextChipsBar');
     const drawerInputEl = document.getElementById('drawerInput');
     const drawerSendBtnEl = document.getElementById('drawerSendBtn');
-    const slashPopoverEl = document.getElementById('slashPopover');
-    const mentionPopoverEl = document.getElementById('mentionPopover');
     const botPopoverEl = document.getElementById('botPopover');
 
     // =========================================================
@@ -2256,6 +2260,42 @@
       chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
     }
 
+    const USER_ME = { uid: 'wangmin01', name: '王敏' };
+    const CTX_META = {
+      'group-ai-create': { gid: '10086201' },
+      'group-action-wb': { gid: '10086202' },
+      'group-agri': { gid: '10086203' },
+      'group-fusion': { gid: '10086204' },
+      'bot-msg': { gid: '10086205' },
+      'dm-wangzeyu': { uid: 'wangzeyu01' }
+    };
+
+    function buildContextBlock(session) {
+      const meta = CTX_META[session.id] || {};
+      const isDm = session.type === 'dm';
+      const sid = isDm ? `p@${USER_ME.uid}‖${meta.uid || 'unknown'}` : `g@${meta.gid || 'unknown'}`;
+      const now = new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false }).replace(/\//g, '-');
+      return [
+        'skill：tchat-im',
+        `会话类型：${isDm ? '单聊' : '群聊'}`,
+        `会话ID：${sid}`,
+        `会话名称：${session.name}`,
+        `当前用户：${USER_ME.uid}（${USER_ME.name}）`,
+        `当前时间：${now}（北京时间）`,
+        '拉取范围：最近 50 条'
+      ].join('\n');
+    }
+
+    function renderCtxCard() {
+      const card = document.getElementById('ctxCard');
+      if (!card) return;
+      if (!state.contextBound) {
+        card.innerHTML = '<div class="ctx-card-title">未关联会话</div><div class="ctx-card-sub">取消关联后为通用对话，不会传递以下关联信息。</div>';
+        return;
+      }
+      card.innerHTML = `<div class="ctx-card-title">关联信息</div><div class="ctx-card-sub">随每次提问一并传给 TCLaw（值随当前会话变化）</div><pre>${escapeHtml(buildContextBlock(getActiveSession()))}</pre>`;
+    }
+
     function renderDrawerContext() {
       const session = getActiveSession();
       const icon = session.type === 'dm' ? '👤' : '👥';
@@ -2274,6 +2314,7 @@
         drawerContextPillEl.innerHTML = `＋ 关联「${session.name}」`;
         drawerContextPillEl.title = '点击重新关联当前会话';
       }
+      renderCtxCard();
     }
 
     function getEmptyChips(session) {
@@ -2290,33 +2331,9 @@
     }
 
     function renderContextChips() {
-      const session = getActiveSession();
-      if (state.showingHistory || state.drawerMessages.length === 0) {
-        contextChipsBarEl.classList.remove('vertical');
-        contextChipsBarEl.innerHTML = '';
-        return;
-      }
-
+      // 第一期：对话态输入框上方不再展示任何胶囊；场景胶囊仅出现在空状态
       contextChipsBarEl.classList.remove('vertical');
-      const lastAiMsg = [...state.drawerMessages].reverse().find(m => m.role === 'ai' && !m.streaming);
-      let chips = [];
-
-      // Follow-up suggestions only; no session-switch shortcut chips in conversation state
-      if (lastAiMsg && lastAiMsg.followUps && lastAiMsg.followUps.length > 0) {
-        chips = lastAiMsg.followUps.map(f => ({ label: f, prompt: f }));
-      }
-
-      contextChipsBarEl.innerHTML = chips.map(c => `
-        <button class="action-chip ${c.highlight ? 'highlight' : ''}" data-prompt="${c.prompt}">
-          ${c.label}
-        </button>
-      `).join('');
-
-      contextChipsBarEl.querySelectorAll('.action-chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          sendDrawerMessage(btn.dataset.prompt);
-        });
-      });
+      contextChipsBarEl.innerHTML = '';
     }
 
     function renderDrawerBody() {
@@ -2372,7 +2389,6 @@
             ` : ''}
             ${!msg.streaming ? `
               <div class="ai-msg-footer">
-                <span class="source-pill">📎 ${msg.source}</span>
                 <div class="feedback-bar">
                   <button class="fb-btn" title="有帮助" onclick="toggleFb(this)">👍</button>
                   <button class="fb-btn" title="需改进" onclick="toggleFb(this)">👎</button>
@@ -2633,13 +2649,11 @@
     };
 
     const modeDropdownEl = document.getElementById('modeDropdown');
-    const toolsDropdownEl = document.getElementById('toolsDropdown');
 
     function hidePopovers() {
-      slashPopoverEl.classList.remove('open');
-      mentionPopoverEl.classList.remove('open');
       modeDropdownEl.classList.remove('open');
-      toolsDropdownEl.classList.remove('open');
+      const c = document.getElementById('ctxCard');
+      if (c) c.classList.remove('open');
     }
 
     function updateSendBtnState() {
@@ -2704,16 +2718,6 @@
     // Drawer Input & Popovers
     drawerInputEl.addEventListener('input', () => {
       updateSendBtnState();
-      const val = drawerInputEl.value;
-      if (val.endsWith('/')) {
-        slashPopoverEl.classList.add('open');
-        mentionPopoverEl.classList.remove('open');
-      } else if (val.endsWith('@')) {
-        mentionPopoverEl.classList.add('open');
-        slashPopoverEl.classList.remove('open');
-      } else {
-        hidePopovers();
-      }
     });
 
     drawerInputEl.addEventListener('keydown', (e) => {
@@ -2739,9 +2743,7 @@
 
     document.getElementById('toolsBtn').addEventListener('click', (e) => {
       e.stopPropagation();
-      const isOpen = toolsDropdownEl.classList.contains('open');
-      hidePopovers();
-      if (!isOpen) toolsDropdownEl.classList.add('open');
+      showToast('工具（演示模式）');
     });
 
     document.getElementById('modeBtn').addEventListener('click', (e) => {
@@ -2751,19 +2753,13 @@
       if (!isOpen) modeDropdownEl.classList.add('open');
     });
 
-    document.getElementById('toolSlashBtn').addEventListener('click', (e) => {
-      e.stopPropagation();
-      hidePopovers();
-      slashPopoverEl.classList.add('open');
-    });
-
-    document.getElementById('toolMentionBtn').addEventListener('click', (e) => {
-      e.stopPropagation();
-      hidePopovers();
-      mentionPopoverEl.classList.add('open');
-    });
-
-    drawerContextPillEl.addEventListener('click', () => {
+    drawerContextPillEl.addEventListener('click', (e) => {
+      if (e.target.closest('#unbindCtxBtn')) return;
+      if (state.contextBound) {
+        renderCtxCard();
+        document.getElementById('ctxCard').classList.toggle('open');
+        return;
+      }
       if (!state.contextBound) {
         state.contextBound = true;
         renderDrawerContext();
@@ -2780,25 +2776,6 @@
         document.getElementById('modeBtn').classList.toggle('active', state.deepThink);
         hidePopovers();
         showToast(state.deepThink ? '已切换至「深度思考」模式' : '已切换至「极速」模式');
-      });
-    });
-
-    slashPopoverEl.querySelectorAll('.popover-item').forEach(item => {
-      item.addEventListener('click', () => {
-        const skill = item.dataset.skill;
-        hidePopovers();
-        sendDrawerMessage(skill);
-      });
-    });
-
-    mentionPopoverEl.querySelectorAll('.popover-item').forEach(item => {
-      item.addEventListener('click', () => {
-        const ref = item.dataset.ref;
-        const cur = drawerInputEl.value.replace(/@$/, '');
-        drawerInputEl.value = `${cur}${ref} `;
-        drawerInputEl.focus();
-        updateSendBtnState();
-        hidePopovers();
       });
     });
 
@@ -2846,6 +2823,7 @@
     // Click outside popovers to close
     document.addEventListener('click', (e) => {
       if (!e.target.closest('.drawer-footer')) hidePopovers();
+      else if (!e.target.closest('#ctxCard') && !e.target.closest('#drawerContextPill')) document.getElementById('ctxCard').classList.remove('open');
       if (!e.target.closest('.bot-popover') && !e.target.closest('#botPillBtn')) {
         toggleBotPopover(false);
       }

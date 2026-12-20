@@ -1,76 +1,50 @@
-﻿/* 问问TCLaw · Living PRD 数据（单一数据源：统计、跳转、复制给 AI 均由此生成） */
+﻿/* 问问TCLaw · Living PRD 数据（精简版；统计、跳转、复制给 AI 均由此生成） */
 window.PRD = {
   module: { id: 'ask-tclaw', name: 'T信增加快捷入口“问问TCLaw”', short: '问问TCLaw', parent: 'T信' },
   versions: [{ id: 'v1.0', label: 'v1.0（第一期）', current: true }],
   proto: '../ask-tclaw-demo/index.html',
   frame: { w: 1040, h: 680 },
   scenes: [
-    { id: 'empty',   name: '群聊空状态与入口互斥',     desc: '群聊 · 点击「问问TCLaw」打开抽屉，群信息侧栏临时隐藏' },
-    { id: 'summary', name: '群聊总结与追问',           desc: '点击场景胶囊自动发送提示词，结构化总结 + 追问' },
-    { id: 'switch',  name: '跨会话切换（群聊→单聊）',   desc: '抽屉保持打开，切到单聊后对话流保留、仅更新关联标签' },
-    { id: 'edge',    name: '边界与异常规则',           desc: '未加机器人的群、取消关联、权限/截断/中断兜底' }
+    { id: 'empty',   name: '入口与空状态',           desc: '顶栏入口打开右侧抽屉，空状态展示吉祥物、标题与两个场景胶囊' },
+    { id: 'chat',    name: '总结与待办对话',         desc: '点击胶囊自动发送固定提示词，模型基于会话上下文生成回答' },
+    { id: 'context', name: '已关联与切换会话',       desc: '「已关联」标签展开固定关联格式；切换左侧会话自动更新标签' }
   ],
-  /* 标注：anchor 为原型中的稳定选择器；找不到（需特定操作或属纯规则）计入「本页其他」 */
   annotations: [
-    { id: 'A-01', scene: 'empty', sel: '#askTclawEntryBtn', title: '统一入口', body: '位于顶栏操作区最前端，群聊、单聊、未加机器人的群均可用。悬停提示「问问TCLaw (Ctrl/Cmd+J)」，再次点击收起。', req: 'R-ENTRY' },
-    { id: 'A-02', scene: 'empty', sel: '#botPillBtn', title: '区别于 TCLaw机器人', body: '红色胶囊是群内公开协作；问问TCLaw 为个人私密对话，内容仅自己可见。两者并存，视觉与心智区隔。', req: 'R-ENTRY' },
-    { id: 'A-03', scene: 'empty', sel: '#askDrawer', title: '与群信息侧栏互斥', body: '群聊打开抽屉时临时隐藏群信息侧栏，关闭后恢复此前展开状态；单聊无侧栏，形成三栏。', req: 'R-EXCL' },
-    { id: 'A-04', scene: 'empty', sel: '.empty-chips', title: '空状态与场景胶囊', body: '沿用 TCLaw 现有空状态：左对齐吉祥物 + 标题「TCLaw，你的专属AI同事」，下方白底细边圆角胶囊一行一个，仅「总结当前群聊（单聊为总结当前聊天）」「提取我的待办」。点击即自动填入提示词并发送。', req: 'R-CHIP' },
-    { id: 'A-05', scene: 'empty', sel: '#drawerContextPill', title: '已关联当前会话', body: '内嵌输入框左上角。点 × 取消关联后变为通用对话；切换会话时自动重新吸附。', req: 'R-CTX' },
-    { id: 'A-06', scene: 'empty', sel: '#newChatBtn', title: '顶栏仅「＋」与「×」', body: '「＋」直接开启空白新对话，无历史归档；「×」关闭，保留对话流与草稿，再开直接续接。', req: 'R-HEAD' },
-    { id: 'A-07', scene: 'empty', sel: '#drawerResizeHandle', title: '拖拽调宽', body: '抽屉左边缘可拖拽，默认 400px，设最小/最大宽度（建议 360–640px，待设计确认）。已去掉「展开」按钮。', req: 'R-RESIZE' },
+    { id: 'A-01', scene: 'empty', sel: '#askTclawEntryBtn', title: '顶栏入口', body: '在聊天窗口顶栏操作区新增「问问TCLaw」，群聊、单聊通用；点击打开右侧抽屉，再点收起。', req: 'R-ENTRY' },
+    { id: 'A-02', scene: 'empty', sel: '#askDrawer', title: '右侧抽屉', body: '复用 TCLaw 现有对话样式；抽屉占用右侧区域（群聊时替换群信息栏，关闭后恢复）。', req: 'R-DRAWER' },
+    { id: 'A-03', scene: 'empty', sel: '.empty-chips', title: '空状态与场景胶囊', body: '吉祥物 + 「TCLaw，你的专属AI同事」，下方两个胶囊：总结当前群聊（单聊为总结当前聊天）、提取我的待办。点击自动填入固定提示词并发送。', req: 'R-CHIP' },
+    { id: 'A-04', scene: 'empty', sel: '#drawerContextPill', title: '已关联当前会话', body: '输入框内显示「已关联：会话名」，表示本次对话带上当前会话上下文；点 × 取消即通用对话。', req: 'R-CTX' },
+    { id: 'A-05', scene: 'empty', sel: '#newChatBtn', title: '＋ 新对话 / × 关闭', body: '顶栏仅保留「＋」与「×」。「＋」开启空白新对话；「×」关闭，再打开保留当前对话。', req: 'R-HEAD' },
+    { id: 'A-06', scene: 'empty', sel: '#drawerResizeHandle', title: '拖拽调宽', body: '抽屉左边缘可拖拽调整宽度，默认约 400px。', req: 'R-RESIZE' },
 
-    { id: 'B-01', scene: 'summary', sel: '.ai-msg-user', title: '完整提示词气泡', body: '点击胶囊后，用户气泡展示完整提示词，如「帮我总结今天的群聊，列出主要讨论、已确认的结论和需要跟进的事项。」', req: 'R-CHIP' },
-    { id: 'B-02', scene: 'summary', sel: '.ai-prose', title: '结构化回答', body: '总结＝主要讨论 / 已确认结论 / 需跟进事项；待办＝事项 / 负责人 / 截止时间表，缺失项标「未明确」。', req: 'R-OUT' },
-    { id: 'B-03', scene: 'summary', sel: '.todo-list', title: '待办纯对话输出', body: '第一期仅文本清单，可复制与继续追问；不展示「加入行动工作台」（二期）。', req: 'R-OUT' },
-    { id: 'B-04', scene: 'summary', sel: '.ai-msg-assistant .source-pill', title: '来源溯源标签', body: '每条依赖会话上下文的回答底部标明来源与范围，如「基于「群名」今天的消息」。', req: 'R-SRC' },
-    { id: 'B-05', scene: 'summary', sel: '#contextChipsBar', title: '追问推荐', body: '回答结束后在输入框上方出现 2–3 个追问气泡，点击即作为用户消息发出。', req: 'R-FOLLOW' },
-    { id: 'B-06', scene: 'summary', sel: '#modeBtn', title: '输入框控件一致', body: '附件 / 截图 / 工具 / 极速 / 语音与 TCLaw 现有输入框保持一致，不新增控件。', req: 'R-INPUT' },
-    { id: 'B-07', scene: 'summary', sel: '.stop-gen-btn', title: '停止生成', body: '生成中可点「停止生成」，保留已输出文本并标注「（已停止生成）」。', req: 'R-EDGE' },
+    { id: 'B-01', scene: 'chat', sel: '.ai-msg-user', title: '完整提示词气泡', body: '点击胶囊后，用户气泡展示完整提示词，如「帮我总结今天的群聊，列出主要讨论、已确认的结论和需要跟进的事项。」', req: 'R-CHIP' },
+    { id: 'B-02', scene: 'chat', sel: '.ai-prose', title: '模型生成回答', body: '总结与待办都由模型基于会话上下文生成，不是单独取数；待办要求列出事项、负责人、截止时间，缺失标「未明确」。', req: 'R-OUT' },
+    { id: 'B-03', scene: 'chat', sel: '#drawerInput', title: '现有输入框', body: '沿用 TCLaw 现有输入框样式，可继续自由追问。', req: 'R-INPUT' },
+    { id: 'B-04', scene: 'chat', sel: '#drawerContextPill', title: '关联标签', body: '对话中保持「已关联：会话名」，每次发送都带上固定关联格式。', req: 'R-CTX' },
 
-    { id: 'C-01', scene: 'switch', sel: '.session-item[data-id="dm-wangzeyu"]', title: '切换会话不打断', body: '抽屉打开时切换左侧会话，右侧既有对话流不清空；输入框上方不出现切换会话快捷胶囊，想总结新会话可直接输入或点「＋」。', req: 'R-SWITCH' },
-        { id: 'C-03', scene: 'switch', sel: '#drawerContextPill', title: '关联标签同步更新', body: '「已关联」标签随主窗口会话实时变更为当前单聊对象。', req: 'R-CTX' },
-    { id: 'C-04', scene: 'switch', sel: '.ai-msg-assistant .source-pill', title: '来源可区分', body: '穿插问答时，每条回答的溯源标签标明所属会话，避免上下文混淆。', req: 'R-SRC' },
-    { id: 'C-05', scene: 'switch', sel: '#askDrawer', title: '单聊三栏布局', body: '单聊聊天区向左收缩，右侧抽屉形成三栏；无群信息侧栏可互斥。', req: 'R-EXCL' },
-        { id: 'D-05', scene: 'edge', sel: '#askTclawEntryBtn', title: '普通群同样可用', body: '未拉入 TCLaw机器人的群没有红色胶囊，但「问问TCLaw」入口与能力不变。', req: 'R-ENTRY' },
-    { id: 'D-02', scene: 'edge', sel: '#unbindCtxBtn', title: '取消关联', body: '点 × 后为无会话上下文的通用对话；切换会话时自动重新吸附。', req: 'R-CTX' },
-    { id: 'D-03', scene: 'edge', sel: '.drawer-notice-trunc', title: '无消息 / 超限截断', body: '无消息：提示「当前范围暂无消息记录，你可以直接向我提问」；超限：回答首句透明提示已优先总结的范围（待 T信确认能力）。', req: 'R-EDGE' },
-    { id: 'D-04', scene: 'edge', sel: '.drawer-error-card', title: '网络 / 服务异常', body: '展示错误卡片与「重试」，不丢失已输入内容。', req: 'R-EDGE' }
+    { id: 'C-01', scene: 'context', sel: '#drawerContextPill', title: '点击标签看关联内容', body: '点击「已关联」标签弹出小卡片，展示本次传给模型的固定格式。', req: 'R-CTX' },
+    { id: 'C-02', scene: 'context', sel: '#ctxCard', title: '固定关联格式', body: 'skill：tchat-im；会话类型；会话ID（群 g@群ID / 单聊 p@uidA‖uidB）；会话名称；当前用户 uid（姓名）；当前时间（北京时间）；拉取范围：最近 50 条。只传上下文，不含场景。', req: 'R-FMT' },
+    { id: 'C-03', scene: 'context', sel: '.session-item[data-id="dm-wangzeyu"]', title: '切换会话', body: '切换左侧会话：对话流保留，「已关联」标签与格式自动更新为新会话。', req: 'R-SWITCH' },
+    { id: 'C-04', scene: 'context', sel: '#unbindCtxBtn', title: '取消关联', body: '点 × 取消关联 = 通用对话，不再传上述关联格式；切换会话时自动重新关联。', req: 'R-CTX' }
   ],
-  /* 本版改动：v1.0 为首版基线，列出全部新增能力；target = 标注 ID 或 doc:章节ID */
   changes: [
-    { id: 'CH-01', scene: 'empty',   text: '新增顶栏入口「问问TCLaw」，群聊/单聊/普通群通用', target: 'A-01' },
-    { id: 'CH-02', scene: 'empty',   text: '群聊抽屉与群信息侧栏互斥，关闭后恢复', target: 'A-03' },
-    { id: 'CH-03', scene: 'empty',   text: '空状态改为 TCLaw 现有样式（吉祥物+标题），仅保留两个场景胶囊，点击即自动发送', target: 'A-04' },
-    { id: 'CH-04', scene: 'empty',   text: '抽屉顶栏仅「＋ / ×」，支持拖拽调宽，不做历史记录与展开', target: 'A-06' },
-    { id: 'CH-05', scene: 'summary', text: '总结/待办结构化回答 + 来源溯源 + 追问推荐', target: 'B-02' },
-    { id: 'CH-06', scene: 'switch',  text: '跨会话切换保留对话流，仅更新「已关联」标签与来源标签', target: 'C-01' },
-    { id: 'CH-07', scene: 'edge',    text: '权限 / 无消息 / 截断 / 中断异常兜底规则', target: 'doc:sec-edge' }
+    { id: 'CH-01', scene: 'empty',   text: '新增顶栏入口「问问TCLaw」，打开右侧抽屉（可拖拽调宽）', target: 'A-01' },
+    { id: 'CH-02', scene: 'empty',   text: '空状态：吉祥物 + 标题 + 两个场景胶囊，点击自动发送固定提示词', target: 'A-03' },
+    { id: 'CH-03', scene: 'chat',    text: '总结 / 待办由模型基于会话上下文生成', target: 'B-02' },
+    { id: 'CH-04', scene: 'context', text: '输入框内「已关联」标签，可展开固定关联格式，× 取消为通用对话', target: 'C-02' },
+    { id: 'CH-05', scene: 'context', text: '切换左侧会话时对话流保留、已关联标签自动更新', target: 'C-03' }
   ],
   rules: [
-    '入口：顶栏操作区最前端，群聊/单聊/未加机器人的群均可用；快捷键 Ctrl/Cmd+J。',
-    '互斥：群聊打开抽屉时隐藏群信息侧栏，关闭后恢复；单聊无侧栏。',
-    '抽屉顶栏仅「＋ 新对话」与「× 关闭」；不做历史记录与展开按钮；左边缘拖拽调宽。',
-    '「＋」直接开启空白对话；「×」关闭后保留对话流与草稿，再开续接。',
-    '空状态：吉祥物 + 标题「TCLaw，你的专属AI同事」（无副标题），左对齐；胶囊：群聊「总结当前群聊」「提取我的待办」，单聊「总结当前聊天」「提取我的待办」；点击自动填入并发送。',
+    '入口：顶栏「问问TCLaw」→ 右侧抽屉，群聊/单聊通用；抽屉占用右侧区域，可拖拽调宽。',
+    '抽屉复用 TCLaw 现有对话样式：标题、「＋ 新对话」、「× 关闭」、现有输入框。',
+    '空状态：吉祥物 + 「TCLaw，你的专属AI同事」 + 两个胶囊（总结当前群聊/聊天、提取我的待办）；点击自动填入固定提示词并发送。',
     '提示词（群）：帮我总结今天的群聊，列出主要讨论、已确认的结论和需要跟进的事项。 / 帮我整理本群本周需要跟进的待办，列出事项、负责人和截止时间。群里没明确的信息请标为「未明确」。单聊把“群聊/本群”改为“聊天/本聊天”。',
-    '回答结构：总结＝主要讨论/已确认结论/需跟进事项；待办＝事项/负责人/截止时间表（缺失标「未明确」）；底部来源溯源标签 + 追问气泡。',
-    '切换会话：对话流不清空；仅更新「已关联」标签；已有对话后输入框上方不再出现切换会话快捷胶囊（场景胶囊只在空状态出现）；每条回答带来源标签。',
-    '取消关联(×)：变为通用对话，切换会话自动重新吸附。',
-    '输入框控件（附件/截图/工具/极速/语音）与 TCLaw 现有一致。',
-    '第一期待办纯对话输出，「加入行动工作台」为二期。'
+    '总结与待办均由模型基于会话上下文生成，不是单独取数。',
+    '输入框内「已关联：会话名」，可点 × 取消（取消＝通用对话，不传关联格式）。',
+    '固定关联格式（只传上下文，不含场景；两个场景统一最近 50 条）：skill：tchat-im｜会话类型：群聊/单聊｜会话ID：g@群ID（单聊 p@uidA‖uidB）｜会话名称｜当前用户：uid（姓名）｜当前时间：北京时间｜拉取范围：最近 50 条。',
+    '切换左侧会话：对话流保留，已关联标签自动更新为新会话。'
   ],
   deps: [
-    ['D1', '消息读取范围（今天/本周/近 N 天）与单次条数上限', '建议：先触发者为准（近15天或最近300条），超限透明提示', '待 T信确认实际能力'],
-    ['D2', '会话消息读取权限（范围限于用户在T信可见消息，一期不设单独无权限提示UI）', '不越权读取会话消息', '待 T信确认'],
-    ['D3', '主窗口会话切换事件（含会话 ID/类型/名称）', '用于刷新「已关联」标签', '待 T信确认'],
-    ['D4', '顶栏操作区入口位挂载与宿主右侧辅助区（群信息侧栏）显隐控制', '用于互斥替换与恢复', '待 T信确认'],
-    ['D5', '客户端生命周期内对话流/草稿的本地保留', '关闭再开续接，重启不保证', '待 T信确认']
+    ['D1', '需 T信 确认：可按会话ID拉取最近 50 条消息', '', '待 T信确认']
   ]
 };
-
-
-
-
-
-
